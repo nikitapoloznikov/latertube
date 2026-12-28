@@ -1,0 +1,16 @@
+# LaterTube
+
+A personal YouTube-style library: static site (`site/`), Chrome extension (`extension/`), daily Hacker News feed.
+
+## Rule: Hacker News videos
+- Every day, add YouTube videos posted to Hacker News that reached `minPoints`. Settings: `rules/hacker-news.json`.
+- Run by `.github/workflows/site.yml` through `scripts/update-hn.mjs`. To run it now: `npm run update-hn`.
+- Source is HN's public Algolia API. Do not scrape hackertube.org: its robots.txt disallows `/api/` and `/download/`.
+- Never drop old feed entries. The feed only grows.
+
+## Working here
+- No build step and no dependencies. `npm test`, `npm run serve`.
+- `site/lib/` is the source for shared code. After editing it, run `npm run sync` to copy it to `extension/lib/` (a test checks this).
+- Saved videos live in the private `latertube-library` repo. Never commit library data, tokens or watch history here: this repo is public.
+- The site's origin holds a GitHub token in localStorage. Keep the CSP strict, load no third-party scripts, and escape all titles.
+- Visual design follows YouTube's layout, with LaterTube's own name and logo.

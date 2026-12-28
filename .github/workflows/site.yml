@@ -1,0 +1,30 @@
+name: Update feed and deploy
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: "17 6 * * *" }]
+  workflow_dispatch:
+concurrency: { group: site, cancel-in-progress: false }
+permissions: { contents: write, pages: write, id-token: write }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - name: Apply the Hacker News rule
+        if: github.event_name != 'push'
+        run: |
+          npm run update-hn
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/hn.json
+          git diff --cached --quiet || { git commit -m "Update Hacker News feed"; git pull --rebase; git push; }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: pages
+        uses: actions/deploy-pages@v4

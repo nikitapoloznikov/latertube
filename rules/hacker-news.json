@@ -1,0 +1,5 @@
+{
+  "minPoints": 5,
+  "lookbackDays": 7,
+  "includeShorts": false
+}

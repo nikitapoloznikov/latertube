@@ -1,0 +1,11 @@
+{
+  "name": "latertube",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "sync": "cp site/lib/*.js extension/lib/",
+    "update-hn": "node scripts/update-hn.mjs",
+    "serve": "python3 -m http.server 4173 -d site"
+  }
+}

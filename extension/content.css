@@ -1,0 +1,14 @@
+.latertube-action { display:inline-flex; align-items:center; gap:6px; flex:none; height:36px; margin-left:8px; padding:0 16px; border:0; border-radius:18px; cursor:pointer; white-space:nowrap;
+  font:500 14px/36px Roboto, Arial, sans-serif; color:#0f0f0f; background:rgba(0,0,0,.05); }
+.latertube-action:hover { background:rgba(0,0,0,.1); }
+html[dark] .latertube-action { color:#f1f1f1; background:rgba(255,255,255,.1); }
+html[dark] .latertube-action:hover { background:rgba(255,255,255,.2); }
+.latertube-action svg { width:24px; height:24px; margin-left:-6px; fill:currentColor; }
+.latertube-action:disabled { cursor:default; opacity:.6; }
+.latertube-action:focus-visible, .latertube-hover:focus-visible { outline:2px solid #3ea6ff; outline-offset:2px; }
+.latertube-hover { position:fixed; z-index:2100; display:none; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:50%; cursor:pointer; color:#fff; background:rgba(0,0,0,.6); }
+.latertube-hover.show { display:grid; }
+.latertube-hover:hover { background:rgba(0,0,0,.85); }
+.latertube-hover svg { width:20px; height:20px; fill:currentColor; }
+.latertube-toast { position:fixed; left:24px; bottom:24px; z-index:2300; max-width:380px; padding:14px 16px; border-radius:8px; font:400 14px/20px Roboto, Arial, sans-serif; color:#f1f1f1; background:#0f0f0f; }
+html[dark] .latertube-toast { color:#0f0f0f; background:#f1f1f1; }

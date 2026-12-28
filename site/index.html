@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; connect-src 'self' https://api.github.com https://www.youtube.com; frame-src https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<title>LaterTube</title>
+<meta name="description" content="Good videos, saved for later.">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="left">
+    <button class="icon" id="menu" aria-label="Toggle menu"></button>
+    <a class="brand" href="#/"><img src="icon.svg" alt="">LaterTube</a>
+  </div>
+  <form class="search" id="search" role="search">
+    <input name="q" type="search" placeholder="Search" aria-label="Search" autocomplete="off">
+    <button aria-label="Search"></button>
+  </form>
+  <div class="right">
+    <button class="pill" id="add"></button>
+    <button class="icon" id="theme" aria-label="Switch theme"></button>
+  </div>
+</header>
+<nav class="side" id="side" aria-label="Main"></nav>
+<div class="scrim" id="scrim"></div>
+<main id="view" tabindex="-1"></main>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <form method="dialog">
+    <h2 id="add-title">Add a video</h2>
+    <input name="url" placeholder="Paste a YouTube link" aria-label="YouTube link" autocomplete="off">
+    <p class="error" role="alert"></p>
+    <div class="row"><button class="text" value="cancel" type="button">Cancel</button><button class="primary" type="submit">Save</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
