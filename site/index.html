@@ -8,35 +8,30 @@
 <meta name="description" content="Good videos, saved for later.">
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght@500&family=Jersey+15&family=Pixelify+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght@500&family=Jersey+10&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <div class="left">
-    <button class="icon" id="menu" aria-label="Toggle menu"></button>
-    <a class="brand" href="#/"><img src="icon.svg" alt="">McLuhanTube</a>
-  </div>
+  <a class="brand" href="#/">McLuhanTube</a>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
   <form class="search" id="search" role="search">
     <input name="q" type="search" placeholder="Search" aria-label="Search" autocomplete="off">
-    <button aria-label="Search"></button>
+    <button class="btn" aria-label="Search"></button>
   </form>
-  <div class="right">
-    <button class="pill" id="add"></button>
-    <button class="icon" id="theme" aria-label="Switch theme"></button>
-  </div>
+  <button class="btn" id="add" aria-label="Add a video"></button>
+  <button class="btn" id="theme" aria-label="Switch day and night" title="Switch day and night"></button>
 </header>
-<nav class="side" id="side" aria-label="Main"></nav>
-<div class="scrim" id="scrim"></div>
 <main id="view" tabindex="-1"></main>
+<footer class="statusbar" id="statusbar"></footer>
 <div class="menu" id="card-menu" popover role="menu"></div>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="add-dialog" aria-labelledby="add-title">
   <form method="dialog">
-    <h2 id="add-title">Add a video</h2>
+    <div class="bar"><button class="x" type="button" aria-label="Close"></button><h2 id="add-title">Add a video</h2></div>
     <input name="url" placeholder="Paste a YouTube link" aria-label="YouTube link" autocomplete="off">
     <p class="error" role="alert"></p>
-    <div class="row"><button class="text" value="cancel" type="button">Cancel</button><button class="primary" type="submit">Save</button></div>
+    <div class="row"><button class="btn text" value="cancel" type="button">Cancel</button><button class="btn primary" type="submit">Save</button></div>
   </form>
 </dialog>
 <script type="module" src="app.js"></script>

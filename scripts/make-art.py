@@ -1,5 +1,5 @@
-"""Draws McLuhanTube's original pixel art: tiling textures and the TV logo. Run: python3 scripts/make-art.py"""
-import math, random, struct, zlib
+"""Draws McLuhanTube's original pixel art: the grass tile and the TV logo. Run: python3 scripts/make-art.py"""
+import random, struct, zlib
 from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent / "site"
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -9,31 +9,16 @@ def png(name, w, h, pixel):
     chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
     (SITE / "art" / name).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
-BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
-def dithered(colors, size, seed):
-    """Seamless blotches, ordered-dithered down to a few colours like a VGA background."""
-    r = random.Random(seed)
-    waves = [(r.randint(-3, 3), r.randint(-3, 3), r.random() * 6.28) for _ in range(9)]
+def grass(base, line, tuft):
+    """One 64x32 isometric tile: flat colour, faint grid, a few tufts."""
+    r = random.Random(3)
+    tufts = {(r.randrange(64), r.randrange(32)) for _ in range(26)}
     def at(x, y):
-        n = sum(math.sin(6.283 * (a * x + b * y) / size + p) for a, b, p in waves) / 9 + .5
-        level = max(0, min(.999, n)) * (len(colors) - 1) + BAYER[y % 4][x % 4] / 16 - .5
-        return colors[max(0, min(len(colors) - 1, round(level)))]
+        edge = abs(x - 31.5) / 2 + abs(y - 15.5)
+        return line if 15.2 <= edge < 16.2 else tuft if (x, y) in tufts else base
     return at
-png("parchment.png", 128, 128, dithered([rgb(c) for c in ("cfb27c", "d8bd88", "dfc794")], 128, 4))
-png("night.png", 128, 128, dithered([rgb(c) for c in ("1d1311", "231714", "2a1c17")], 128, 4))
-
-WOOD = [rgb(c) for c in ("2c170c", "54301a", "643a1f", "744626", "85532f")]
-r = random.Random(11)
-grain = {(p, row): [r.random() for _ in range(3)] for p in range(4) for row in range(16)}
-joints = [20, 84, 52, 112]
-def wood(x, y):
-    plank, row = y // 16, y % 16
-    if row == 15 or x == joints[plank]: return WOOD[0]
-    if row == 0 or x == (joints[plank] + 1) % 128: return WOOD[4]
-    a, b, c = grain[plank, row]
-    wave = math.sin(6.283 * (x / 128 * (1 + int(b * 2)) + a)) + .6 * math.sin(6.283 * (x / 128 * 3 + c))
-    return WOOD[2 + (wave > .75) - (wave < -.7)]
-png("wood.png", 128, 64, wood)
+png("grass.png", 64, 32, grass(rgb("56742c"), rgb("4c6826"), rgb("648436")))
+png("grass-night.png", 64, 32, grass(rgb("26361c"), rgb("202e18"), rgb("2e4022")))
 
 TV = """....k......k....
 .....k....k.....

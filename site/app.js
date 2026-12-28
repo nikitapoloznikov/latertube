@@ -2,7 +2,6 @@ import { flagged, videoId } from "./lib/library.js";
 import { store } from "./store.js";
 import { probeDuration } from "./duration.js";
 import { icon } from "./icons.js";
-import { createDen } from "./den.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -14,8 +13,6 @@ const LISTS = {
   liked: { flag: "likedAt", title: "Liked", empty: ["No liked videos", "Videos you like here will show up on this page."] },
   history: { flag: "watchedAt", title: "History", empty: ["No history yet", "Videos you watch here will show up on this page."] },
 };
-const COLORS = ["#33608c", "#7c4470", "#2c6e6a", "#a84818", "#a83428", "#6c4428", "#44703c", "#58564c"];
-const den = createDen();
 let feed = [], feedFailed = false, chip = "All", known = new Map(), player = null;
 
 // ---------- data
@@ -42,11 +39,8 @@ const rank = (id) => { let h = seed; for (const c of id) h = Math.imul(h ^ c.cha
 const suggested = () => everything().sort((a, b) => !!a.watchedAt - !!b.watchedAt || rank(a.id) - rank(b.id));
 
 // ---------- pieces
-const avatar = (v) => {
-  const name = v.channel || v.title || "?";
-  const color = COLORS[[...name].reduce((n, c) => n + c.codePointAt(0), 0) % COLORS.length];
-  return `<div class="avatar" style="background:${color}" aria-hidden="true">${esc([...name][0].toUpperCase())}</div>`;
-};
+/** A window: title bar, then content. */
+const win = (title, body, className = "", note = "") => `<section class="win ${className}"><header class="bar"><h1>${esc(title)}</h1>${note ? `<span>${note}</span>` : ""}</header>${body}</section>`;
 const hnLink = (v) => v.hnId ? `<a class="hn" href="https://news.ycombinator.com/item?id=${esc(v.hnId)}" target="_blank" rel="noopener">${v.points} points</a>` : "";
 const saveLabel = (v) => v.savedAt ? "Remove from Watch later" : "Save to Watch later";
 function card(v, flag) {
@@ -58,7 +52,7 @@ function card(v, flag) {
       ${duration ? `<span class="dur">${clock(duration)}</span>` : ""}
       ${position?.duration ? `<span class="progress"><i style="width:${Math.min(100, 100 * position.time / position.duration)}%"></i></span>` : ""}</a>
     <button class="save ${v.savedAt ? "on" : ""}" data-toggle="savedAt" title="${saveLabel(v)}" aria-label="${saveLabel(v)}">${icon(v.savedAt ? "check" : "later")}</button>
-    <div class="info">${avatar(v)}<div>
+    <div class="info"><div>
       <a href="#/watch/${v.id}"><h3 class="title">${esc(v.title || "YouTube video")}</h3></a>
       ${v.channel ? `<p class="sub"><a href="${esc(safeUrl(v.channelUrl))}" target="_blank" rel="noopener">${esc(v.channel)}</a></p>` : ""}
       <p class="sub">${[hnLink(v), `${verb} ${ago(date)}`.trim()].filter(Boolean).join(" • ")}</p>
@@ -77,6 +71,7 @@ function toast(text, undo) {
 }
 
 // ---------- pages
+const count = (n) => `${n} video${n === 1 ? "" : "s"}`;
 function homePage() {
   const all = suggested();
   const counts = new Map();
@@ -85,29 +80,29 @@ function homePage() {
   const filters = new Map([["All", () => true], ["Saved", (v) => v.savedAt], ["Hacker News", (v) => v.hnId], ["Unwatched", (v) => !v.watchedAt], ...channels.map(([name]) => [name, (v) => v.channel === name])]);
   if (!filters.has(chip)) chip = "All";
   const shown = all.filter(filters.get(chip));
-  return `<div class="chips">${[...filters.keys()].map((name) => `<button class="chip ${name === chip ? "on" : ""}" data-chip="${esc(name)}" aria-pressed="${name === chip}">${esc(name)}</button>`).join("")}</div>
-    ${shown.length ? cards(shown, "grid") : chip === "Saved" ? empty(...LISTS.later.empty) : feedNotice()}`;
+  return win("Home", `<div class="chips">${[...filters.keys()].map((name) => `<button class="btn chip ${name === chip ? "on" : ""}" data-chip="${esc(name)}" aria-pressed="${name === chip}">${esc(name)}</button>`).join("")}</div>
+    ${shown.length ? cards(shown, "grid") : chip === "Saved" ? empty(...LISTS.later.empty) : feedNotice()}`, "", count(shown.length));
 }
 function hnPage() {
   const { hidden } = store.library, videos = feed.filter((v) => !hidden?.[v.id]).map(plain);
-  return `<div class="head"><div><h1>Hacker News</h1><p class="sub">YouTube videos upvoted on Hacker News, newest first.</p></div></div>${videos.length ? cards(videos, "grid") : feedNotice()}`;
+  return win("Hacker News", videos.length ? cards(videos, "grid") : feedNotice(), "", count(videos.length));
 }
 function listPage(name) {
   const { flag, title, empty: text } = LISTS[name];
   const videos = flagged(store.library, flag).map(plain);
-  return `<div class="head"><div><h1>${title}</h1><p class="sub">${videos.length} video${videos.length === 1 ? "" : "s"}</p></div>
-    ${name === "history" && videos.length ? `<button class="pill" data-clear>Clear history</button>` : ""}</div>${videos.length ? cards(videos, "list", flag) : empty(...text)}`;
+  const clear = name === "history" && videos.length ? `<div class="tools"><button class="btn" data-clear>Clear history</button></div>` : "";
+  return win(title, clear + (videos.length ? cards(videos, "list", flag) : empty(...text)), "narrow", count(videos.length));
 }
 function searchPage(query) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const videos = everything().filter((v) => { const text = `${v.title} ${v.channel ?? ""}`.toLowerCase(); return words.every((w) => text.includes(w)); });
-  return videos.length ? cards(videos, "list") : empty("No results found", "Search covers your library and the Hacker News feed.");
+  return win(`Search: ${query}`, videos.length ? cards(videos, "list") : empty("No results found", "Search covers your library and the Hacker News feed."), "narrow", count(videos.length));
 }
 const actions = (v) => `
-  <button class="pill ${v.likedAt ? "on" : ""}" data-toggle="likedAt" aria-pressed="${!!v.likedAt}">${icon("like")}${v.likedAt ? "Liked" : "Like"}</button>
-  <button class="pill ${v.savedAt ? "on" : ""}" data-toggle="savedAt" aria-pressed="${!!v.savedAt}">${icon(v.savedAt ? "check" : "later")}${v.savedAt ? "Saved" : "Save"}</button>
-  <a class="pill" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${icon("open")}YouTube</a>
-  <button class="pill" data-remove>${icon("trash")}Remove</button>`;
+  <button class="btn ${v.likedAt ? "on" : ""}" data-toggle="likedAt" aria-pressed="${!!v.likedAt}">${icon("like")}${v.likedAt ? "Liked" : "Like"}</button>
+  <button class="btn ${v.savedAt ? "on" : ""}" data-toggle="savedAt" aria-pressed="${!!v.savedAt}">${icon(v.savedAt ? "check" : "later")}${v.savedAt ? "Saved" : "Save"}</button>
+  <a class="btn" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${icon("open")}YouTube</a>
+  <button class="btn" data-remove>${icon("trash")}Remove</button>`;
 const upNext = (id) => {
   const rest = suggested().filter((v) => v.id !== id);
   return [...rest.filter((v) => v.savedAt && !v.watchedAt), ...rest.filter((v) => !v.savedAt && !v.watchedAt), ...rest.filter((v) => v.watchedAt)].slice(0, 20);
@@ -117,32 +112,31 @@ function watchPage(id) {
   const position = store.position(id);
   const start = position && position.time < position.duration - 15 ? Math.floor(position.time) : 0;
   const params = new URLSearchParams({ autoplay: 1, enablejsapi: 1, origin: location.origin, rel: 0, start });
-  return `<div class="watch" data-id="${id}"><section>
-    <div class="player"><iframe id="player" src="https://www.youtube.com/embed/${id}?${params}" title="${esc(v.title || "Video player")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-    <h1>${esc(v.title || "YouTube video")}</h1>
-    <div class="owner">${v.channel ? `<a class="who" href="${esc(safeUrl(v.channelUrl))}" target="_blank" rel="noopener">${avatar(v)}${esc(v.channel)}</a>` : "<span></span>"}<div class="actions">${actions(v)}</div></div>
-    ${v.hnId ? `<div class="box">Posted to Hacker News ${ago(v.postedAt)}. <a href="https://news.ycombinator.com/item?id=${esc(v.hnId)}" target="_blank" rel="noopener">${v.points} points, ${v.comments} comments</a></div>` : ""}
-    </section><aside class="next"><h2>Up next</h2>${upNext(id).map((x) => card(x)).join("")}</aside></div>`;
+  const frame = `<div class="player"><iframe id="player" src="https://www.youtube.com/embed/${id}?${params}" title="${esc(v.title || "Video player")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+  const facts = [v.channel && `<a href="${esc(safeUrl(v.channelUrl))}" target="_blank" rel="noopener">${esc(v.channel)}</a>`,
+    v.hnId && `<a class="hn" href="https://news.ycombinator.com/item?id=${esc(v.hnId)}" target="_blank" rel="noopener">${v.points} points, ${v.comments} comments</a> on Hacker News, ${ago(v.postedAt)}`].filter(Boolean).join("<br>");
+  return `<div class="watch" data-id="${id}">${win(v.title || "YouTube video", `${frame}<div class="owner"><div class="facts">${facts}</div><div class="actions">${actions(v)}</div></div>`)}
+    ${win("Up next", `<div class="next">${upNext(id).map((x) => card(x)).join("")}</div>`, "queue")}</div>`;
 }
 function removedList() {
   const ids = Object.entries(store.library.hidden ?? {}).sort((a, b) => b[1].localeCompare(a[1]));
-  return ids.length ? ids.map(([id]) => `<div class="row removed" data-id="${id}"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${esc(known.get(id)?.title || id)}</a><button class="text" data-restore>Restore</button></div>`).join("")
+  return ids.length ? ids.map(([id]) => `<div class="row removed" data-id="${id}"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${esc(known.get(id)?.title || id)}</a><button class="btn text" data-restore>Restore</button></div>`).join("")
     : "<p>Videos you remove are listed here, so you can bring them back.</p>";
 }
 function settingsPage() {
   const status = store.connected
     ? `<p>Connected to <b>${esc(store.repo)}</b>. ${store.pending ? `${store.pending} change${store.pending > 1 ? "s" : ""} waiting to sync.` : "Everything is synced."}</p>
-       <p class="error">${esc(store.error)}</p><div class="row"><button class="pill" data-sync>Sync now</button><button class="text" data-disconnect>Disconnect</button></div>`
+       <p class="error">${esc(store.error)}</p><div class="row"><button class="btn" data-sync>Sync now</button><button class="btn text" data-disconnect>Disconnect</button></div>`
     : `<p>Your library is saved only in this browser until you connect it to your private GitHub repo.</p>
        <ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a>.</li>
        <li>Under Repository access, choose "Only select repositories" and pick your library repo.</li>
        <li>Under Permissions, set Contents to "Read and write". Leave the rest alone.</li></ol>
        <form id="connect"><label>Library repo<input name="repo" value="${esc(store.repo)}" autocomplete="off"></label>
        <label>Token<input name="token" type="password" placeholder="github_pat_..." autocomplete="off"></label>
-       <p class="error" role="alert"></p><button class="primary">Connect</button></form>`;
-  return `<div class="settings"><h1>Settings</h1><h2>Library sync</h2>${status}
+       <p class="error" role="alert"></p><button class="btn primary">Connect</button></form>`;
+  return win("Settings", `<div class="settings"><h2>Library sync</h2>${status}
     <h2>Removed videos</h2>${removedList()}
-    <h2>Hacker News</h2><p>New videos arrive daily through Hacker News' public search. Change the points cutoff in <a href="https://github.com/nikitapoloznikov/latertube/blob/main/rules/hacker-news.json" target="_blank" rel="noopener">rules/hacker-news.json</a>.</p></div>`;
+    <h2>Hacker News</h2><p>New videos arrive daily through Hacker News' public search. Change the points cutoff in <a href="https://github.com/nikitapoloznikov/latertube/blob/main/rules/hacker-news.json" target="_blank" rel="noopener">rules/hacker-news.json</a>.</p></div>`, "narrow");
 }
 
 // ---------- routing
@@ -153,15 +147,13 @@ function render() {
   const watching = page === "watch" && videoId(arg) === arg;
   document.body.classList.toggle("watching", watching);
   const library = store.library;
-  $("#side").innerHTML = PAGES.map(([path, label, name]) => {
+  $("#nav").innerHTML = PAGES.map(([path, label, name]) => {
     const n = path === "later" ? flagged(library, "savedAt").length : 0;
-    return `${path === "settings" ? "<hr>" : ""}<a href="#/${path}" class="${page === path ? "on" : ""}" ${page === path ? 'aria-current="page"' : ""}>${icon(name)}${label}${n ? `<span class="count">${n}</span>` : ""}</a>`;
+    return `<a href="#/${path}" class="btn ${page === path ? "on" : ""}" title="${label}" ${page === path ? 'aria-current="page"' : ""}>${icon(name)}<span>${label}</span>${n ? `<b class="count">${n}</b>` : ""}</a>`;
   }).join("");
-  const videos = [...known.values()].filter((v) => !library.hidden?.[v.id]), watched = videos.filter((v) => v.watchedAt).length;
-  const status = document.createElement("dl");
-  status.className = "status";
-  status.innerHTML = [["Videos", videos.length], ["Unwatched", videos.length - watched], ["Watched", watched]].map(([label, n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("");
-  $("#side").append(den.canvas, status);
+  const videos = [...known.values()].filter((v) => !library.hidden?.[v.id]), unwatched = videos.filter((v) => !v.watchedAt).length;
+  const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  $("#statusbar").innerHTML = `<span>${date}</span><span>${store.error ? esc(store.error) : store.connected ? (store.pending ? "Syncing..." : "Library synced") : "Library saved in this browser only"}</span><span>${unwatched} unwatched</span>`;
   const view = $("#view");
   if (watching && $(".watch", view)?.dataset.id === arg) {
     // Same video: refresh the controls without restarting playback.
@@ -177,7 +169,6 @@ function render() {
   if (watching) startWatching(arg);
 }
 async function navigate() {
-  document.body.classList.remove("menu-open");
   $("#view").innerHTML = "";
   render(); scrollTo(0, 0);
   const { page, arg } = route();
@@ -294,7 +285,7 @@ document.addEventListener("load", (event) => { if (event.target.naturalWidth ===
 
 const dialog = $("#add-dialog"), addForm = $("form", dialog);
 $("#add").onclick = () => { addForm.reset(); $(".error", dialog).textContent = ""; dialog.showModal(); };
-$(".text", dialog).onclick = () => dialog.close();
+$(".text", dialog).onclick = $(".x", dialog).onclick = () => dialog.close();
 addForm.addEventListener("submit", async (event) => {
   event.preventDefault(); event.stopPropagation();
   const id = videoId(addForm.url.value), error = $(".error", dialog), button = $(".primary", dialog);
@@ -305,11 +296,9 @@ addForm.addEventListener("submit", async (event) => {
   button.disabled = false;
 });
 
-$("#menu").innerHTML = icon("menu"); $("#search button").innerHTML = icon("search");
-$("#add").innerHTML = `${icon("add")}<span>Add</span>`; $("#add").setAttribute("aria-label", "Add a video"); $("#theme").innerHTML = icon("theme");
-$("#menu").onclick = () => document.body.classList.toggle(innerWidth <= 800 ? "menu-open" : "collapsed");
-$("#scrim").onclick = () => document.body.classList.remove("menu-open");
-const setTheme = (theme) => { document.documentElement.dataset.theme = theme; den.repaint(); };
+$("#search button").innerHTML = icon("search");
+$("#add").innerHTML = `${icon("add")}<span>Add</span>`; $(".x", dialog).innerHTML = icon("close"); $("#theme").innerHTML = icon("theme");
+const setTheme = (theme) => { document.documentElement.dataset.theme = theme; };
 setTheme(localStorage.getItem("lt.theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#theme").onclick = () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; localStorage.setItem("lt.theme", next); setTheme(next); };
 addEventListener("keydown", (event) => { if (event.key === "/" && !event.target.closest("input, dialog")) { event.preventDefault(); $("#search").q.focus(); } });
