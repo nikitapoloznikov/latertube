@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T22:43:58.056Z",
+ "updatedAt": "2026-12-28T22:50:30.973Z",
  "videos": [
   {
    "id": "O_zcc6Xl12g",
@@ -9,7 +9,8 @@
    "comments": 0,
    "postedAt": "2026-12-28T15:58:46Z",
    "channel": "AI Engineer",
-   "channelUrl": "https://www.youtube.com/@aiDotEngineer"
+   "channelUrl": "https://www.youtube.com/@aiDotEngineer",
+   "duration": 1052
   },
   {
    "id": "8VaxRMgN2EM",
@@ -19,7 +20,8 @@
    "comments": 2,
    "postedAt": "2026-12-28T14:01:30Z",
    "channel": "ABC News",
-   "channelUrl": "https://www.youtube.com/@ABCNews"
+   "channelUrl": "https://www.youtube.com/@ABCNews",
+   "duration": 648
   },
   {
    "id": "kjMS5bSsTgc",
@@ -29,7 +31,8 @@
    "comments": 1,
    "postedAt": "2026-12-27T23:55:24Z",
    "channel": "Razvan Baisan (R-Man)",
-   "channelUrl": "https://www.youtube.com/@RMan135x"
+   "channelUrl": "https://www.youtube.com/@RMan135x",
+   "duration": 50
   },
   {
    "id": "DAMiS2PGTEE",
