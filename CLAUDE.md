@@ -7,7 +7,7 @@ A personal YouTube-style library: static site (`site/`), Chrome extension (`exte
 - Run by `.github/workflows/site.yml` through `scripts/update-hn.mjs`. To run it now: `npm run update-hn`.
 - Source is HN's public Algolia API. Do not scrape hackertube.org: its robots.txt disallows `/api/` and `/download/`.
 - The feed starts on 2026-08-21, the date of the newest HN comment in HackerTube's dataset (exported 2026-10-31), so it continues where HackerTube stops. To refill a gap: `npm run update-hn -- --since YYYY-MM-DD`.
-- Never drop old feed entries. The feed only grows. Videos the user removed are listed under `hidden` in the private library, and the site filters them out.
+- Never drop old feed entries, except videos that YouTube has deleted or made private. Videos the user removed are listed under `hidden` in the private library, and the site filters them out.
 - Lengths come from YouTube's embedded player (`site/duration.js`), run in headless Chrome by `npm run add-durations`. No API key.
 
 ## Working here
@@ -15,4 +15,5 @@ A personal YouTube-style library: static site (`site/`), Chrome extension (`exte
 - `site/lib/` is the source for shared code. After editing it, run `npm run sync` to copy it to `extension/lib/` (a test checks this).
 - Saved videos live in the private `latertube-library` repo. Never commit library data, tokens or watch history here: this repo is public.
 - The site's origin holds a GitHub token in localStorage. Keep the CSP strict, load no third-party scripts, and escape all titles.
+- Home and Up next are shuffled on every page load and stay put until the next one. Hacker News, search and library lists stay in date order.
 - Visual design follows YouTube's layout, with LaterTube's own name and logo.

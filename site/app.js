@@ -50,6 +50,11 @@ const plain = (v) => known.get(v.id) ?? v;
 const everything = () => { const { hidden } = store.library; return [...known.values()].filter((v) => !hidden?.[v.id]).sort((a, b) => when(b).localeCompare(when(a))); };
 const when = (v) => v.savedAt ?? v.postedAt ?? v.likedAt ?? v.watchedAt ?? "";
 
+// Suggestions: a new random order on every page load, steady until the next one. Watched videos go last.
+const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+const rank = (id) => { let h = seed; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 0x5bd1e995) ^ (h >>> 15); return (Math.imul(h ^ (h >>> 13), 0x5bd1e995) ^ (h >>> 16)) >>> 0; };
+const suggested = () => everything().sort((a, b) => !!a.watchedAt - !!b.watchedAt || rank(a.id) - rank(b.id));
+
 // ---------- pieces
 const avatar = (v) => {
   const name = v.channel || v.title || "?";
@@ -87,7 +92,7 @@ function toast(text, undo) {
 
 // ---------- pages
 function homePage() {
-  const all = everything();
+  const all = suggested();
   const counts = new Map();
   for (const v of all) if (v.channel) counts.set(v.channel, (counts.get(v.channel) ?? 0) + 1);
   const channels = [...counts].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -118,7 +123,7 @@ const actions = (v) => `
   <a class="pill" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${icon("open")}YouTube</a>
   <button class="pill" data-remove>${icon("trash")}Remove</button>`;
 const upNext = (id) => {
-  const rest = everything().filter((v) => v.id !== id);
+  const rest = suggested().filter((v) => v.id !== id);
   return [...rest.filter((v) => v.savedAt && !v.watchedAt), ...rest.filter((v) => !v.savedAt && !v.watchedAt), ...rest.filter((v) => v.watchedAt)].slice(0, 20);
 };
 function watchPage(id) {
@@ -230,12 +235,14 @@ function openMenu(button) {
     + (page === "history" ? item('data-toggle="watchedAt"', "history", "Remove from History") : "")
     + item("data-remove", "trash", "Remove from LaterTube");
   menu.showPopover();
+  menuScroll = scrollY;
   const box = button.getBoundingClientRect();
   menu.style.left = `${Math.max(8, Math.min(box.left, innerWidth - menu.offsetWidth - 8))}px`;
   menu.style.top = `${Math.max(8, box.bottom + menu.offsetHeight > innerHeight ? box.top - menu.offsetHeight : box.bottom)}px`;
   $("button", menu).focus({ focusVisible: false });
 }
-addEventListener("scroll", () => $("#card-menu").hidePopover(), { passive: true });
+let menuScroll = 0;
+addEventListener("scroll", () => { if (Math.abs(scrollY - menuScroll) > 24) $("#card-menu").hidePopover(); }, { passive: true });
 function removeVideo(id) {
   const video = store.library.videos[id]; // keeps saved, liked and watched dates for Undo
   const wasWatching = route().page === "watch" && route().arg === id;

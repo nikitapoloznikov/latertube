@@ -50,12 +50,15 @@ async function search(rule, from) {
   return hits.flat();
 }
 
-/** Title and channel from YouTube. Returns null when the video no longer exists. */
+/** Title and channel from YouTube. Returns null when the video is deleted or private. */
 async function describe(video) {
   const url = `https://www.youtube.com/watch?v=${video.id}`;
   const response = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(15000) });
   if (response.status === 400 || response.status === 404) return null;
-  if (!response.ok) return video; // e.g. 401: embedding is off, keep the HN title
+  if (!response.ok) { // 401 means embedding is off (keep the HN title) or the video is private (which has no thumbnail)
+    const thumbnail = await fetch(`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`, { method: "HEAD", signal: AbortSignal.timeout(15000) });
+    return thumbnail.status === 404 ? null : video;
+  }
   const info = await response.json();
   return { ...video, title: info.title, channel: info.author_name, channelUrl: info.author_url };
 }
@@ -67,17 +70,21 @@ async function main() {
   const sinceArg = process.argv.indexOf("--since"); // backfill: npm run update-hn -- --since 2026-10-31
   const from = sinceArg > 0 ? Date.parse(process.argv[sinceArg + 1]) : undefined;
   if (Number.isNaN(from)) throw new Error("--since needs a date like 2026-10-31");
+  // Recheck entries YouTube gave no details for: some have since been deleted or made private.
+  const unsure = current.videos.filter((v) => !v.channel);
+  const gone = new Set((await Promise.all(unsure.map(async (v) => await describe(v).catch(() => v) ? null : v.id))).filter(Boolean));
+  const kept = current.videos.filter((v) => !gone.has(v.id));
   const posts = pickPosts(await search(rule, from), rule);
   const described = [];
   for (let i = 0; i < posts.length; i += 10) { // ten at a time, to be gentle on YouTube
     described.push(...await Promise.all(posts.slice(i, i + 10).map((v) => known.has(v.id) ? v : describe(v).catch(() => v))));
   }
-  const videos = mergeFeed(current.videos, described.filter(Boolean));
+  const videos = mergeFeed(kept, described.filter(Boolean));
   // Keep a freshly fetched YouTube title over an earlier HN fallback.
   const titles = new Map(described.filter((v) => v?.channel).map((v) => [v.id, v.title]));
   for (const v of videos) if (titles.has(v.id)) v.title = titles.get(v.id);
   await writeFile(FEED, JSON.stringify({ updatedAt: new Date().toISOString(), videos }, null, 1) + "\n");
-  console.log(`${posts.length} posts matched, ${videos.length - current.videos.length} new, ${videos.length} total`);
+  console.log(`${posts.length} posts matched, ${videos.length - kept.length} new, ${gone.size} unavailable removed, ${videos.length} total`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main();
