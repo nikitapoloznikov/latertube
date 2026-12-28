@@ -1,5 +1,6 @@
 import { flagged, videoId } from "./lib/library.js";
 import { store } from "./store.js";
+import { probeDuration } from "./duration.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -16,6 +17,8 @@ const PATHS = {
   history: "M12.500 3a9 9 0 0 0-8.700 6.700L2 8.200 1 9.400l3.500 3 3-3.500-1.100-1-1.200 1.400A7.500 7.500 0 1 1 5.600 15l-1.400.6A9 9 0 1 0 12.500 3m-.75 4v5.400l4.400 2.600.75-1.300-3.650-2.150V7z",
   settings: "M10 2h4l.6 2.700 1.700 1 2.600-.8 2 3.400-2 1.900v2l2 1.900-2 3.400-2.600-.8-1.700 1L14 22h-4l-.6-2.700-1.700-1-2.600.8-2-3.400 2-1.900v-2l-2-1.900 2-3.400 2.600.8 1.700-1zm2 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8m0 1.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5",
   check: "m9.500 18.300-6-6 1.100-1.100 4.900 4.900L19.900 5.700 21 6.800z",
+  more: "M12 4.500a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3m0 6a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3m0 6a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3",
+  trash: "M9 3h6l1 2h4v1.500H4V5h4zM5.500 8H7v11.500h10V8h1.500v13h-13zM9.500 9.500H11V18H9.500zm3.500 0h1.500V18H13z",
   open: "M13 3h8v8h-1.500V5.600l-9 9-1.100-1.100 9-9H13zM4 5h6v1.500H5.500v12h12V14H19v6H4z",
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${PATHS[name]}"/></svg>`;
@@ -44,7 +47,7 @@ function index() {
   for (const v of Object.values(store.library.videos)) known.set(v.id, { ...known.get(v.id), ...v });
 }
 const plain = (v) => known.get(v.id) ?? v;
-const everything = () => [...known.values()].sort((a, b) => when(b).localeCompare(when(a)));
+const everything = () => { const { hidden } = store.library; return [...known.values()].filter((v) => !hidden?.[v.id]).sort((a, b) => when(b).localeCompare(when(a))); };
 const when = (v) => v.savedAt ?? v.postedAt ?? v.likedAt ?? v.watchedAt ?? "";
 
 // ---------- pieces
@@ -68,16 +71,18 @@ function card(v, flag) {
       <a href="#/watch/${v.id}"><h3 class="title">${esc(v.title || "YouTube video")}</h3></a>
       ${v.channel ? `<p class="sub"><a href="${esc(safeUrl(v.channelUrl))}" target="_blank" rel="noopener">${esc(v.channel)}</a></p>` : ""}
       <p class="sub">${[hnLink(v), `${verb} ${ago(date)}`.trim()].filter(Boolean).join(" • ")}</p>
-    </div></div></article>`;
+    </div><button class="more" data-more aria-label="More actions" aria-haspopup="menu">${icon("more")}</button></div></article>`;
 }
 const cards = (videos, layout, flag) => `<div class="${layout}">${videos.map((v) => card(v, flag)).join("")}</div>`;
 const empty = (title, text) => `<div class="empty"><h2>${title}</h2><p>${text}</p></div>`;
 const feedNotice = () => empty(feedFailed ? "Couldn't load the Hacker News feed" : "No videos here yet", feedFailed ? "Reload the page to try again." : "The feed updates once a day.");
 
-function toast(text) {
+function toast(text, undo) {
   const el = $("#toast");
-  el.textContent = text; el.classList.add("show");
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove("show"), 3000);
+  el.textContent = text;
+  if (undo) { const button = document.createElement("button"); button.textContent = "Undo"; button.onclick = () => { el.classList.remove("show"); undo(); }; el.append(button); }
+  el.classList.add("show");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove("show"), undo ? 7000 : 3000);
 }
 
 // ---------- pages
@@ -93,7 +98,7 @@ function homePage() {
     ${shown.length ? cards(shown, "grid") : chip === "Saved" ? empty(...LISTS.later.empty) : feedNotice()}`;
 }
 function hnPage() {
-  const videos = feed.map(plain);
+  const { hidden } = store.library, videos = feed.filter((v) => !hidden?.[v.id]).map(plain);
   return `<div class="head"><div><h1>Hacker News</h1><p class="sub">YouTube videos upvoted on Hacker News, newest first.</p></div></div>${videos.length ? cards(videos, "grid") : feedNotice()}`;
 }
 function listPage(name) {
@@ -110,7 +115,8 @@ function searchPage(query) {
 const actions = (v) => `
   <button class="pill ${v.likedAt ? "on" : ""}" data-toggle="likedAt" aria-pressed="${!!v.likedAt}">${icon("like")}${v.likedAt ? "Liked" : "Like"}</button>
   <button class="pill ${v.savedAt ? "on" : ""}" data-toggle="savedAt" aria-pressed="${!!v.savedAt}">${icon(v.savedAt ? "check" : "later")}${v.savedAt ? "Saved" : "Save"}</button>
-  <a class="pill" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${icon("open")}YouTube</a>`;
+  <a class="pill" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${icon("open")}YouTube</a>
+  <button class="pill" data-remove>${icon("trash")}Remove</button>`;
 const upNext = (id) => {
   const rest = everything().filter((v) => v.id !== id);
   return [...rest.filter((v) => v.savedAt && !v.watchedAt), ...rest.filter((v) => !v.savedAt && !v.watchedAt), ...rest.filter((v) => v.watchedAt)].slice(0, 20);
@@ -127,6 +133,11 @@ function watchPage(id) {
     ${v.hnId ? `<div class="box">Posted to Hacker News ${ago(v.postedAt)}. <a href="https://news.ycombinator.com/item?id=${esc(v.hnId)}" target="_blank" rel="noopener">${v.points} points, ${v.comments} comments</a></div>` : ""}
     </section><aside class="next"><h2>Up next</h2>${upNext(id).map((x) => card(x)).join("")}</aside></div>`;
 }
+function removedList() {
+  const ids = Object.entries(store.library.hidden ?? {}).sort((a, b) => b[1].localeCompare(a[1]));
+  return ids.length ? ids.map(([id]) => `<div class="row removed" data-id="${id}"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${esc(known.get(id)?.title || id)}</a><button class="text" data-restore>Restore</button></div>`).join("")
+    : "<p>Videos you remove are listed here, so you can bring them back.</p>";
+}
 function settingsPage() {
   const status = store.connected
     ? `<p>Connected to <b>${esc(store.repo)}</b>. ${store.pending ? `${store.pending} change${store.pending > 1 ? "s" : ""} waiting to sync.` : "Everything is synced."}</p>
@@ -139,6 +150,7 @@ function settingsPage() {
        <label>Token<input name="token" type="password" placeholder="github_pat_..." autocomplete="off"></label>
        <p class="error" role="alert"></p><button class="primary">Connect</button></form>`;
   return `<div class="settings"><h1>Settings</h1><h2>Library sync</h2>${status}
+    <h2>Removed videos</h2>${removedList()}
     <h2>Hacker News</h2><p>New videos arrive daily through Hacker News' public search. Change the points cutoff in <a href="https://github.com/nikitapoloznikov/latertube/blob/main/rules/hacker-news.json" target="_blank" rel="noopener">rules/hacker-news.json</a>.</p></div>`;
 }
 
@@ -158,7 +170,7 @@ function render() {
   if (watching && $(".watch", view)?.dataset.id === arg) {
     // Same video: refresh the controls without restarting playback.
     $(".actions", view).innerHTML = actions(known.get(arg) ?? { id: arg });
-    for (const el of view.querySelectorAll(".next .card")) el.outerHTML = card(known.get(el.dataset.id) ?? { id: el.dataset.id });
+    for (const el of view.querySelectorAll(".next .card")) if (library.hidden?.[el.dataset.id]) el.remove(); else el.outerHTML = card(known.get(el.dataset.id) ?? { id: el.dataset.id });
     return;
   }
   if (page === "settings" && $("#connect", view) && !store.connected) return; // don't wipe a half-typed token
@@ -208,14 +220,58 @@ async function lookup(id) {
   return { id, title: info.title, channel: info.author_name, channelUrl: info.author_url };
 }
 
+// ---------- removing
+function openMenu(button) {
+  const menu = $("#card-menu"), id = button.closest("[data-id]").dataset.id, v = known.get(id) ?? { id }, page = route().page;
+  const item = (attribute, name, label) => `<button role="menuitem" ${attribute}>${icon(name)}${label}</button>`;
+  menu.dataset.id = id;
+  menu.innerHTML = item('data-toggle="savedAt"', v.savedAt ? "check" : "later", saveLabel(v))
+    + (page === "liked" ? item('data-toggle="likedAt"', "like", "Remove from Liked") : "")
+    + (page === "history" ? item('data-toggle="watchedAt"', "history", "Remove from History") : "")
+    + item("data-remove", "trash", "Remove from LaterTube");
+  menu.showPopover();
+  const box = button.getBoundingClientRect();
+  menu.style.left = `${Math.max(8, Math.min(box.left, innerWidth - menu.offsetWidth - 8))}px`;
+  menu.style.top = `${Math.max(8, box.bottom + menu.offsetHeight > innerHeight ? box.top - menu.offsetHeight : box.bottom)}px`;
+  $("button", menu).focus({ focusVisible: false });
+}
+addEventListener("scroll", () => $("#card-menu").hidePopover(), { passive: true });
+function removeVideo(id) {
+  const video = store.library.videos[id]; // keeps saved, liked and watched dates for Undo
+  const wasWatching = route().page === "watch" && route().arg === id;
+  store.remove(id);
+  if (wasWatching) location.hash = "#/";
+  toast("Video removed", () => store.restore(id, video));
+}
+
+// ---------- lengths: fill in library videos saved without one, one at a time
+const probed = new Set();
+let probing = false;
+async function fillDurations() {
+  if (probing) return;
+  probing = true;
+  for (;;) {
+    const video = Object.values(store.library.videos).find((v) => !v.duration && !known.get(v.id)?.duration && !probed.has(v.id));
+    if (!video) break;
+    probed.add(video.id);
+    const duration = await probeDuration(video.id);
+    if (duration) store.setDuration(video.id, duration);
+  }
+  probing = false;
+}
+
 // ---------- events
 document.addEventListener("click", (event) => {
   const target = event.target.closest("button"); if (!target) return;
-  const { dataset } = target;
+  const { dataset } = target, menu = $("#card-menu");
+  if ("more" in dataset) return openMenu(target);
+  if (menu.contains(target)) menu.hidePopover();
+  if ("remove" in dataset) return removeVideo(target.closest("[data-id]").dataset.id);
+  if ("restore" in dataset) return store.restore(target.closest("[data-id]").dataset.id);
   if (dataset.toggle) {
     const id = target.closest("[data-id]").dataset.id, video = known.get(id) ?? { id }, on = !video[dataset.toggle];
     store.setFlag(dataset.toggle, video, on);
-    toast(dataset.toggle === "savedAt" ? (on ? "Saved to Watch later" : "Removed from Watch later") : on ? "Added to Liked" : "Removed from Liked");
+    toast(dataset.toggle === "savedAt" ? (on ? "Saved to Watch later" : "Removed from Watch later") : dataset.toggle === "watchedAt" ? "Removed from History" : on ? "Added to Liked" : "Removed from Liked");
   } else if (dataset.chip) { chip = dataset.chip; render(); scrollTo(0, 0); }
   else if ("clear" in dataset) { if (dataset.armed) store.clear("watchedAt"); else { dataset.armed = 1; target.textContent = "Click again to clear"; } }
   else if ("sync" in dataset) store.sync().then(() => toast(store.error || "Synced"));
@@ -262,7 +318,7 @@ addEventListener("keydown", (event) => { if (event.key === "/" && !event.target.
 addEventListener("hashchange", navigate);
 addEventListener("focus", () => store.sync());
 addEventListener("storage", (event) => { if (event.key?.startsWith("lt.") && event.key !== "lt.positions") render(); });
-store.onChange(render);
+store.onChange(() => { render(); fillDurations(); });
 
 try { const response = await fetch("data/hn.json", { cache: "no-cache" }); if (!response.ok) throw 0; feed = (await response.json()).videos; } catch { feedFailed = true; }
-navigate(); store.sync();
+navigate(); store.sync(); fillDurations();

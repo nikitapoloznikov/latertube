@@ -18,6 +18,8 @@ The token stays in your browser. Any other page on the same `github.io` address 
 ## Hacker News rule
 Once a day a GitHub Action adds YouTube posts with 5 or more points from the last 7 days. Change this in `rules/hacker-news.json`.
 
+To remove a video, open its ⋮ menu and choose "Remove from LaterTube". Restore it from Settings.
+
 ## Develop
 `npm run serve`, `npm test`. No dependencies.
 

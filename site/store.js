@@ -21,6 +21,9 @@ export const store = {
     const { id, title, channel, channelUrl, duration } = video;
     store.push({ type: "flag", flag, id, at: on ? new Date().toISOString() : null, meta: { title, channel, channelUrl, duration } });
   },
+  remove: (id) => store.push({ type: "remove", id, at: new Date().toISOString() }),
+  restore: (id, video) => store.push({ type: "restore", id, video }),
+  setDuration: (id, duration) => store.push({ type: "duration", id, duration }),
   clear: (flag) => store.push({ type: "clear", flag }),
   push(op) {
     write("lt.ops", [...read("lt.ops", []), { ...op, key: crypto.randomUUID() }]);

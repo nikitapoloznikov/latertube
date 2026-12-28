@@ -114,9 +114,17 @@ dialog { width:min(440px,calc(100vw - 32px)); border:0; border-radius:12px; padd
 dialog::backdrop { background:rgba(0,0,0,.6); }
 dialog h2 { margin:0 0 16px; font-size:20px; line-height:28px; }
 dialog .row { justify-content:flex-end; }
+.more { width:36px; height:36px; margin:-6px -8px 0 auto; border-radius:50%; display:grid; place-items:center; flex:none; }
+.more:hover { background:var(--hover); }
+.list .info, .next .info { flex:1; min-width:0; }
+.menu { position:fixed; inset:auto; margin:0; padding:8px 0; border:0; border-radius:12px; width:236px; background:var(--menu); color:var(--text); box-shadow:0 4px 32px rgba(0,0,0,.2); }
+.menu button { display:flex; align-items:center; gap:16px; width:100%; height:40px; padding:0 16px; text-align:left; }
+.menu button:hover, .menu button:focus-visible { background:var(--hover); outline-offset:-2px; }
 .toast { position:fixed; left:24px; bottom:24px; z-index:30; max-width:calc(100vw - 48px); background:#0f0f0f; color:#f1f1f1; padding:14px 16px; border-radius:8px; opacity:0; transform:translateY(12px); transition:.2s; pointer-events:none; }
 :root[data-theme="dark"] .toast { background:#f1f1f1; color:#0f0f0f; }
-.toast.show { opacity:1; transform:none; }
+.toast.show { opacity:1; transform:none; pointer-events:auto; }
+.toast button { margin-left:24px; font-weight:500; color:#3ea6ff; }
+:root[data-theme="dark"] .toast button { color:#065fd4; }
 .scrim { display:none; }
 
 @media (max-width:1100px) { .watch { grid-template-columns:minmax(0,1fr); } }
@@ -133,3 +141,5 @@ dialog .row { justify-content:flex-end; }
   .watch { padding-top:12px; gap:16px; }
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+.settings .removed { justify-content:space-between; }
+.settings .removed a { color:var(--text); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

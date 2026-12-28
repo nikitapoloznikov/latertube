@@ -44,6 +44,10 @@
     const on = !saved.has(id), meta = {};
     const video = document.querySelector("#movie_player:not(.ad-showing) video");
     if (id === idFrom(location.href) && Number.isFinite(video?.duration)) meta.duration = Math.round(video.duration);
+    else if (id === hovered?.id) { // YouTube prints the length on the thumbnail
+      const time = hovered.link.textContent.match(/(?:\d+:)?\d{1,2}:\d{2}/)?.[0];
+      if (time) meta.duration = time.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+    }
     busy.add(id); refresh();
     const result = await send({ type: "toggle", id, on, meta });
     busy.delete(id);

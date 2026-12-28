@@ -39,7 +39,8 @@
    "comments": 2,
    "postedAt": "2026-12-27T22:54:17Z",
    "channel": "Inigo Quilez",
-   "channelUrl": "https://www.youtube.com/@InigoQuilez"
+   "channelUrl": "https://www.youtube.com/@InigoQuilez",
+   "duration": 2691
   },
   {
    "id": "ILOnf8ZRgcY",
@@ -49,7 +50,8 @@
    "comments": 5,
    "postedAt": "2026-12-27T09:10:31Z",
    "channel": "Louis Rossmann",
-   "channelUrl": "https://www.youtube.com/@rossmanngroup"
+   "channelUrl": "https://www.youtube.com/@rossmanngroup",
+   "duration": 353
   },
   {
    "id": "Zy65ejX3lcA",
@@ -59,7 +61,8 @@
    "comments": 0,
    "postedAt": "2026-12-27T00:30:09Z",
    "channel": "Noodle",
-   "channelUrl": "https://www.youtube.com/@noodlefunny"
+   "channelUrl": "https://www.youtube.com/@noodlefunny",
+   "duration": 961
   },
   {
    "id": "WHIRZWgNsHo",
@@ -69,7 +72,8 @@
    "comments": 2,
    "postedAt": "2026-12-26T21:27:34Z",
    "channel": "Codomaniac",
-   "channelUrl": "https://www.youtube.com/@Codomaniac"
+   "channelUrl": "https://www.youtube.com/@Codomaniac",
+   "duration": 283
   },
   {
    "id": "H4dNfIoryUg",
@@ -79,7 +83,8 @@
    "comments": 0,
    "postedAt": "2026-12-26T20:00:06Z",
    "channel": "Robinson Erhardt",
-   "channelUrl": "https://www.youtube.com/@robinsonerhardt"
+   "channelUrl": "https://www.youtube.com/@robinsonerhardt",
+   "duration": 16235
   },
   {
    "id": "hqZq9baQe_Y",
@@ -89,7 +94,8 @@
    "comments": 1,
    "postedAt": "2026-12-26T18:55:37Z",
    "channel": "New York Times Opinion",
-   "channelUrl": "https://www.youtube.com/@NYTOpinion"
+   "channelUrl": "https://www.youtube.com/@NYTOpinion",
+   "duration": 465
   },
   {
    "id": "KBGdyv_TfWE",
@@ -99,7 +105,8 @@
    "comments": 1,
    "postedAt": "2026-12-26T09:20:07Z",
    "channel": "Exalted",
-   "channelUrl": "https://www.youtube.com/@Exalted_Ro"
+   "channelUrl": "https://www.youtube.com/@Exalted_Ro",
+   "duration": 6
   },
   {
    "id": "E2AoYIKwJqM",
@@ -109,7 +116,8 @@
    "comments": 1,
    "postedAt": "2026-12-25T19:28:05Z",
    "channel": "Firefox",
-   "channelUrl": "https://www.youtube.com/@firefox"
+   "channelUrl": "https://www.youtube.com/@firefox",
+   "duration": 61
   },
   {
    "id": "rytQgMhjh5I",
@@ -119,7 +127,8 @@
    "comments": 21,
    "postedAt": "2026-12-25T17:44:51Z",
    "channel": "Trillo",
-   "channelUrl": "https://www.youtube.com/@trine5044"
+   "channelUrl": "https://www.youtube.com/@trine5044",
+   "duration": 3174
   },
   {
    "id": "JgBHRRbLx5A",
@@ -129,7 +138,8 @@
    "comments": 1,
    "postedAt": "2026-12-25T17:16:59Z",
    "channel": "Fermi",
-   "channelUrl": "https://www.youtube.com/@Fermiatyt"
+   "channelUrl": "https://www.youtube.com/@Fermiatyt",
+   "duration": 868
   },
   {
    "id": "BBu9gDD5bsQ",
@@ -139,7 +149,8 @@
    "comments": 4,
    "postedAt": "2026-12-25T06:44:02Z",
    "channel": "New York Post",
-   "channelUrl": "https://www.youtube.com/@nypost"
+   "channelUrl": "https://www.youtube.com/@nypost",
+   "duration": 421
   },
   {
    "id": "94p-zHsw_cU",
@@ -149,7 +160,8 @@
    "comments": 0,
    "postedAt": "2026-12-25T06:30:52Z",
    "channel": "13WHAM ABC News",
-   "channelUrl": "https://www.youtube.com/@13WHAMTVNews"
+   "channelUrl": "https://www.youtube.com/@13WHAMTVNews",
+   "duration": 123
   },
   {
    "id": "PYSHcBntD84",
@@ -159,7 +171,8 @@
    "comments": 0,
    "postedAt": "2026-12-25T00:25:31Z",
    "channel": "Issam Alzouby | iBionic",
-   "channelUrl": "https://www.youtube.com/@iBionic_AI"
+   "channelUrl": "https://www.youtube.com/@iBionic_AI",
+   "duration": 838
   },
   {
    "id": "HmhwPYU-k7U",
@@ -169,7 +182,8 @@
    "comments": 1,
    "postedAt": "2026-12-24T19:52:06Z",
    "channel": "GameTrailers",
-   "channelUrl": "https://www.youtube.com/@GameTrailers"
+   "channelUrl": "https://www.youtube.com/@GameTrailers",
+   "duration": 73
   },
   {
    "id": "ukzpN-koyQg",
@@ -179,7 +193,8 @@
    "comments": 0,
    "postedAt": "2026-12-24T18:32:32Z",
    "channel": "Nev",
-   "channelUrl": "https://www.youtube.com/@nevscape"
+   "channelUrl": "https://www.youtube.com/@nevscape",
+   "duration": 1107
   },
   {
    "id": "F3NZJxrE3Fo",
@@ -189,7 +204,8 @@
    "comments": 0,
    "postedAt": "2026-12-23T21:09:47Z",
    "channel": "Ryan Peterman",
-   "channelUrl": "https://www.youtube.com/@RyanLPeterman"
+   "channelUrl": "https://www.youtube.com/@RyanLPeterman",
+   "duration": 2882
   },
   {
    "id": "C0heNYbhG3s",
@@ -199,7 +215,8 @@
    "comments": 18,
    "postedAt": "2026-12-23T14:53:05Z",
    "channel": "snappiness",
-   "channelUrl": "https://www.youtube.com/@snappiness"
+   "channelUrl": "https://www.youtube.com/@snappiness",
+   "duration": 923
   },
   {
    "id": "Lr_MrKp3pXk",
@@ -209,7 +226,8 @@
    "comments": 0,
    "postedAt": "2026-12-23T02:28:23Z",
    "channel": "Justin Lied",
-   "channelUrl": "https://www.youtube.com/@justinlied"
+   "channelUrl": "https://www.youtube.com/@justinlied",
+   "duration": 130
   },
   {
    "id": "iUigmdHemOY",
@@ -219,7 +237,8 @@
    "comments": 1,
    "postedAt": "2026-12-23T00:40:33Z",
    "channel": "Breaking Points",
-   "channelUrl": "https://www.youtube.com/@breakingpoints"
+   "channelUrl": "https://www.youtube.com/@breakingpoints",
+   "duration": 1459
   },
   {
    "id": "FtUCzaY2xX8",
@@ -229,7 +248,8 @@
    "comments": 1,
    "postedAt": "2026-12-22T23:44:06Z",
    "channel": "Mizwu",
-   "channelUrl": "https://www.youtube.com/@mizwu0"
+   "channelUrl": "https://www.youtube.com/@mizwu0",
+   "duration": 2169
   },
   {
    "id": "WyNwOSzWPzM",
@@ -239,7 +259,8 @@
    "comments": 1,
    "postedAt": "2026-12-22T23:21:29Z",
    "channel": "Censor Design",
-   "channelUrl": "https://www.youtube.com/@CensorDesign"
+   "channelUrl": "https://www.youtube.com/@CensorDesign",
+   "duration": 543
   },
   {
    "id": "AIaGzigoxgw",
@@ -249,7 +270,8 @@
    "comments": 1,
    "postedAt": "2026-12-22T23:13:56Z",
    "channel": "Xander Naumenko",
-   "channelUrl": "https://www.youtube.com/@xandernaumenko"
+   "channelUrl": "https://www.youtube.com/@xandernaumenko",
+   "duration": 1025
   },
   {
    "id": "zJhxwS2OgvA",
@@ -259,7 +281,8 @@
    "comments": 3,
    "postedAt": "2026-12-22T22:50:10Z",
    "channel": "Tech Ingredients",
-   "channelUrl": "https://www.youtube.com/@TechIngredients"
+   "channelUrl": "https://www.youtube.com/@TechIngredients",
+   "duration": 5560
   },
   {
    "id": "KNFvvAEeWZ0",
@@ -269,7 +292,8 @@
    "comments": 0,
    "postedAt": "2026-12-22T19:45:10Z",
    "channel": "Jonathan Blow Clips",
-   "channelUrl": "https://www.youtube.com/@JonathanBlowClips"
+   "channelUrl": "https://www.youtube.com/@JonathanBlowClips",
+   "duration": 844
   },
   {
    "id": "Atc9VPrTp7Q",
@@ -279,7 +303,8 @@
    "comments": 0,
    "postedAt": "2026-12-22T19:38:56Z",
    "channel": "Everyday Astronaut",
-   "channelUrl": "https://www.youtube.com/@EverydayAstronaut"
+   "channelUrl": "https://www.youtube.com/@EverydayAstronaut",
+   "duration": 11806
   },
   {
    "id": "8_8XxPhEukA",
@@ -289,7 +314,8 @@
    "comments": 0,
    "postedAt": "2026-12-22T18:07:13Z",
    "channel": "Nintendo UK",
-   "channelUrl": "https://www.youtube.com/@NintendoUK"
+   "channelUrl": "https://www.youtube.com/@NintendoUK",
+   "duration": 139
   },
   {
    "id": "0alUVbKHQbw",
@@ -299,7 +325,8 @@
    "comments": 0,
    "postedAt": "2026-12-21T23:37:55Z",
    "channel": "Mitchell Hashimoto",
-   "channelUrl": "https://www.youtube.com/@Mitchellh3"
+   "channelUrl": "https://www.youtube.com/@Mitchellh3",
+   "duration": 593
   }
  ]
 }

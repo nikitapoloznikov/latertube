@@ -22,6 +22,20 @@ test("flags are independent and videos without flags are dropped", () => {
   assert.deepEqual(applyOps(lib, [{ type: "clear", flag: "likedAt" }]).videos, {});
 });
 
+test("removed videos stay hidden until restored or saved again", () => {
+  const before = applyOps(emptyLibrary(), [save(A, "x", { title: "T" })]);
+  const gone = applyOps(before, [{ type: "remove", id: A, at: "y" }]);
+  assert.deepEqual([gone.videos, gone.hidden], [{}, { [A]: "y" }]);
+  assert.deepEqual(applyOps(gone, [{ type: "restore", id: A, video: before.videos[A] }]), before);
+  assert.deepEqual(applyOps(gone, [save(A)]).hidden, {});
+  assert.deepEqual(applyOps(gone, [{ type: "flag", flag: "watchedAt", id: A, at: "z" }]).hidden, { [A]: "y" });
+  assert.deepEqual(applyOps({ version: 1, videos: {} }, [save(A)]).hidden, {}, "libraries from before this feature");
+});
+
+test("a late duration never resurrects a removed video", () => {
+  assert.deepEqual(applyOps(emptyLibrary(), [{ type: "duration", id: A, duration: 9 }]).videos, {});
+});
+
 test("flagged sorts newest first", () => {
   const lib = applyOps(emptyLibrary(), [save(A, "2026-01-01"), save(B, "2026-01-02")]);
   assert.deepEqual(flagged(lib, "savedAt").map((v) => v.id), [B, A]);
