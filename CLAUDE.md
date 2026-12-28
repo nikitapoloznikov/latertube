@@ -16,4 +16,5 @@ A personal YouTube-style library: static site (`site/`), Chrome extension (`exte
 - Saved videos live in the private `latertube-library` repo. Never commit library data, tokens or watch history here: this repo is public.
 - The site's origin holds a GitHub token in localStorage. Keep the CSP strict, load no third-party scripts, and escape all titles.
 - Home and Up next are shuffled on every page load and stay put until the next one. Hacker News, search and library lists stay in date order.
+- Videos with `watchedAt` (set when the watch page opens) are grey and pale in grids. Removing one from History restores it.
 - Visual design follows YouTube's layout, with LaterTube's own name and logo.

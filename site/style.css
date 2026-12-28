@@ -57,6 +57,10 @@ main { margin-left:240px; padding:56px 24px 48px; min-height:100vh; }
 .save:hover { background:rgba(0,0,0,.85); }
 .card:hover .save, .save:focus-visible, .save.on { opacity:1; }
 @media (hover:none) { .save { opacity:1; } }
+/* Watched or started: grey and pale in the grid, full colour on hover */
+.grid .seen :is(.thumb img, .avatar) { filter:grayscale(1); opacity:.4; transition:filter .15s, opacity .15s; }
+.grid .seen .title, .grid .seen .hn { color:var(--muted); }
+.grid .seen:is(:hover, :focus-within) :is(.thumb img, .avatar) { filter:none; opacity:1; }
 .info { display:flex; gap:12px; padding-top:12px; }
 .avatar { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:500; font-size:16px; flex:none; }
 .info > div:last-child { min-width:0; }

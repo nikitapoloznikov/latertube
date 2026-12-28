@@ -67,7 +67,7 @@ function card(v, flag) {
   const position = store.position(v.id), duration = v.duration || position?.duration;
   const date = flag ? v[flag] : when(v);
   const verb = flag === "watchedAt" ? "Watched" : flag === "likedAt" ? "Liked" : (flag || v.savedAt) ? "Saved" : "";
-  return `<article class="card" data-id="${v.id}">
+  return `<article class="card ${v.watchedAt ? "seen" : ""}" data-id="${v.id}">
     <a class="thumb" href="#/watch/${v.id}" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/${v.id}/hq720.jpg" data-fallback="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy">
       ${duration ? `<span class="dur">${clock(duration)}</span>` : ""}
       ${position?.duration ? `<span class="progress"><i style="width:${Math.min(100, 100 * position.time / position.duration)}%"></i></span>` : ""}</a>
@@ -232,7 +232,7 @@ function openMenu(button) {
   menu.dataset.id = id;
   menu.innerHTML = item('data-toggle="savedAt"', v.savedAt ? "check" : "later", saveLabel(v))
     + (page === "liked" ? item('data-toggle="likedAt"', "like", "Remove from Liked") : "")
-    + (page === "history" ? item('data-toggle="watchedAt"', "history", "Remove from History") : "")
+    + (v.watchedAt ? item('data-toggle="watchedAt"', "history", "Remove from History") : "")
     + item("data-remove", "trash", "Remove from LaterTube");
   menu.showPopover();
   menuScroll = scrollY;
