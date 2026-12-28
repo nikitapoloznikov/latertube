@@ -11,7 +11,7 @@ const CHROME = [process.env.CHROME, "/usr/bin/google-chrome", "/Applications/Goo
 if (!CHROME) throw new Error("Chrome not found. Set CHROME to its path.");
 
 const feed = JSON.parse(await readFile(FEED, "utf8"));
-const missing = feed.videos.filter((v) => !v.duration).slice(0, 100).map((v) => v.id);
+const missing = feed.videos.filter((v) => !v.duration).slice(0, 600).map((v) => v.id);
 if (!missing.length) { console.log("No lengths missing"); process.exit(); }
 
 const page = `<!doctype html><body><script type="module">

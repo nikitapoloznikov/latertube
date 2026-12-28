@@ -34,8 +34,8 @@ export function mergeFeed(existing, fresh) {
   return [...feed.values()].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
 }
 
-async function search(rule) {
-  const since = Math.floor(Date.now() / 1000) - rule.lookbackDays * 86400;
+async function search(rule, from) {
+  const since = Math.floor((from ?? Date.now() - rule.lookbackDays * 86400e3) / 1000);
   const hits = await Promise.all(["youtube.com", "youtu.be"].map(async (query) => {
     const params = new URLSearchParams({
       query, tags: "story", restrictSearchableAttributes: "url", hitsPerPage: "1000",
@@ -43,7 +43,9 @@ async function search(rule) {
     });
     const response = await fetch(`https://hn.algolia.com/api/v1/search_by_date?${params}`, { signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error(`HN search failed: ${response.status}`);
-    return (await response.json()).hits;
+    const { hits, nbHits } = await response.json();
+    if (nbHits > hits.length) throw new Error(`HN returned ${hits.length} of ${nbHits} posts. Use a later --since date.`);
+    return hits;
   }));
   return hits.flat();
 }
@@ -62,8 +64,14 @@ async function main() {
   const rule = JSON.parse(await readFile(RULE, "utf8"));
   const current = JSON.parse(await readFile(FEED, "utf8").catch(() => '{"videos":[]}'));
   const known = new Set(current.videos.filter((v) => v.channel).map((v) => v.id));
-  const posts = pickPosts(await search(rule), rule);
-  const described = await Promise.all(posts.map((v) => known.has(v.id) ? v : describe(v).catch(() => v)));
+  const sinceArg = process.argv.indexOf("--since"); // backfill: npm run update-hn -- --since 2026-10-31
+  const from = sinceArg > 0 ? Date.parse(process.argv[sinceArg + 1]) : undefined;
+  if (Number.isNaN(from)) throw new Error("--since needs a date like 2026-10-31");
+  const posts = pickPosts(await search(rule, from), rule);
+  const described = [];
+  for (let i = 0; i < posts.length; i += 10) { // ten at a time, to be gentle on YouTube
+    described.push(...await Promise.all(posts.slice(i, i + 10).map((v) => known.has(v.id) ? v : describe(v).catch(() => v))));
+  }
   const videos = mergeFeed(current.videos, described.filter(Boolean));
   // Keep a freshly fetched YouTube title over an earlier HN fallback.
   const titles = new Map(described.filter((v) => v?.channel).map((v) => [v.id, v.title]));

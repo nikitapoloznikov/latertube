@@ -6,6 +6,7 @@ A personal YouTube-style library: static site (`site/`), Chrome extension (`exte
 - Every day, add YouTube videos posted to Hacker News that reached `minPoints`. Settings: `rules/hacker-news.json`.
 - Run by `.github/workflows/site.yml` through `scripts/update-hn.mjs`. To run it now: `npm run update-hn`.
 - Source is HN's public Algolia API. Do not scrape hackertube.org: its robots.txt disallows `/api/` and `/download/`.
+- The feed starts on 2026-08-21, the date of the newest HN comment in HackerTube's dataset (exported 2026-10-31), so it continues where HackerTube stops. To refill a gap: `npm run update-hn -- --since YYYY-MM-DD`.
 - Never drop old feed entries. The feed only grows. Videos the user removed are listed under `hidden` in the private library, and the site filters them out.
 - Lengths come from YouTube's embedded player (`site/duration.js`), run in headless Chrome by `npm run add-durations`. No API key.
 
