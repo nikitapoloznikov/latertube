@@ -1,14 +1,14 @@
 /* Transport Tycoon (1994) manners: grey windows, thin bevels, one font size, no ornament. */
 :root {
   color-scheme:light; --face:#a4a4a4; --hi:#d4d4d4; --lo:#646464; --well:#8c8c8c; --text:#101010; --muted:#343434; --link:#10306c; --hn:#6c1c00;
-  --title:#2c4880; --title-hi:#5c78b0; --title-lo:#142850; --white:#fcfcfc; --gold:#fcd848; --error:#7c0000; --world:url(art/grass.png); --ground:#56742c;
+  --title:#2c4880; --title-hi:#5c78b0; --title-lo:#142850; --white:#fcfcfc; --gold:#fcd848; --error:#7c0000; --ground:#4c6830;
 }
 :root[data-theme="dark"] {
   color-scheme:dark; --face:#444444; --hi:#6c6c6c; --lo:#202020; --well:#303030; --text:#f0f0f0; --muted:#b8b8b8; --link:#a0c0f8; --hn:#fcc040;
-  --title:#243c6c; --title-hi:#48649c; --title-lo:#101c38; --error:#fc9c8c; --world:url(art/grass-night.png); --ground:#26361c;
+  --title:#243c6c; --title-hi:#48649c; --title-lo:#101c38; --error:#fc9c8c; --ground:#1c2618;
 }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--ground) var(--world) fixed; background-size:128px 64px; image-rendering:pixelated; color:var(--text); font:20px/22px "Jersey 10", Handjet, "Courier New", monospace; font-synthesis:none; }
+body { margin:0; background:var(--ground); color:var(--text); font:20px/22px "Jersey 10", Handjet, "Courier New", monospace; font-synthesis:none; }
 h1, h2, h3, p, ol, dl { margin:0; font:inherit; }
 a { color:inherit; text-decoration:none; }
 button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }

@@ -17,7 +17,7 @@ A personal YouTube-style library: static site (`site/`), Chrome extension (`exte
 - The site's origin holds a GitHub token in localStorage. Keep the CSP strict, load no third-party scripts, and escape all titles.
 - Home and Up next are shuffled on every page load and stay put until the next one. Hacker News, search and library lists stay in date order.
 - Videos with `watchedAt` (set when the watch page opens) are grey and pale in grids. Removing one from History restores it.
-- Look: Transport Tycoon (1994) UI. Plain grey windows with title bars, 2px bevels, an icon toolbar on top, a status bar below, grass behind. Keep it restrained: the user rejected an earlier wood, parchment and fireplace version as overcooked. No textures on panels, no decorative scenes, no fake controls. Art is original (`scripts/make-art.py`, `site/icons.js`), never copied from the game.
+- Look: Transport Tycoon (1994) UI. Plain grey windows with title bars, 2px bevels, an icon toolbar on top, a status bar below, one flat green behind. Keep it restrained: the user rejected an earlier wood, parchment and fireplace version as overcooked. No textures on panels, no decorative scenes, no fake controls. Art is original (`scripts/make-art.py`, `site/icons.js`), never copied from the game.
 - Fonts: Jersey 10 at exactly 20px everywhere, so its pixels stay sharp. Show emphasis with colour, not size.
 - The extension's buttons on youtube.com stay native to YouTube. Only its popup uses this look.
 - The project was first called LaterTube. The repos, folder, URL and `lt.` storage keys still use that name.
