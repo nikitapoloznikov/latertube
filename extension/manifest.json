@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "LaterTube",
-  "version": "1.1.0",
-  "description": "Save YouTube videos to your own LaterTube.",
+  "name": "McLuhanTube",
+  "version": "1.2.0",
+  "description": "Save YouTube videos to your own McLuhanTube.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "activeTab"],
   "host_permissions": ["https://api.github.com/*", "https://www.youtube.com/*"],
   "background": { "service_worker": "background.js", "type": "module" },
   "content_scripts": [{ "matches": ["https://www.youtube.com/*"], "js": ["content.js"], "css": ["content.css"], "run_at": "document_idle" }],
-  "action": { "default_popup": "popup.html", "default_title": "LaterTube", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
+  "action": { "default_popup": "popup.html", "default_title": "McLuhanTube", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
 }

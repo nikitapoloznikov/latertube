@@ -30,7 +30,7 @@ async function render() {
   if (!id) return view.replaceChildren(make("p", { textContent: "Open a YouTube video to save it here." }), disconnect);
   let on = status.ids.includes(id);
   const error = make("p", { className: "error" }), button = make("button");
-  const paint = () => { button.textContent = on ? "Saved. Click to remove" : "Save to LaterTube"; button.className = on ? "on" : ""; };
+  const paint = () => { button.textContent = on ? "Saved. Click to remove" : "Save to McLuhanTube"; button.className = on ? "on" : ""; };
   button.onclick = async () => {
     button.disabled = true; error.textContent = "";
     const result = await send({ type: "toggle", id, on: !on });

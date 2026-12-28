@@ -25,7 +25,7 @@
     const on = saved.has(id), state = `${id}|${on}|${busy.has(id)}`;
     if (el.dataset.state === state) return;
     el.dataset.state = state; el.dataset.id = id; el.disabled = busy.has(id);
-    el.title = on ? "Remove from LaterTube" : "Save to LaterTube";
+    el.title = on ? "Remove from McLuhanTube" : "Save to McLuhanTube";
     el.setAttribute("aria-label", el.title); el.setAttribute("aria-pressed", on);
     el.replaceChildren(icon(on ? "check" : "later"), ...(text ? [on ? "Saved" : "Later"] : []));
   }
@@ -37,7 +37,7 @@
   }
   async function send(message) {
     try { return await chrome.runtime.sendMessage(message); }
-    catch { return { ok: false, error: "LaterTube was updated. Reload this page." }; }
+    catch { return { ok: false, error: "McLuhanTube was updated. Reload this page." }; }
   }
   async function toggle(id) {
     if (busy.has(id)) return;
@@ -52,7 +52,7 @@
     const result = await send({ type: "toggle", id, on, meta });
     busy.delete(id);
     if (result.ok) saved = new Set(result.ids);
-    toast(result.ok ? (on ? "Saved to LaterTube" : "Removed from LaterTube") : result.error);
+    toast(result.ok ? (on ? "Saved to McLuhanTube" : "Removed from McLuhanTube") : result.error);
     refresh();
   }
 

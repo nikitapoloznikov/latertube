@@ -34,7 +34,7 @@ const handlers = {
   toggle: ({ id, on, meta = {} }) => inOrder(async () => {
     if (videoId(id) !== id) throw new Error("That isn't a YouTube video.");
     const { token, repo } = await settings();
-    if (!token) throw new Error("Click the LaterTube icon in Chrome's toolbar to connect your library.");
+    if (!token) throw new Error("Click the McLuhanTube icon in Chrome's toolbar to connect your library.");
     const found = on ? await lookup(id).catch(() => ({})) : {};
     const op = { type: "flag", flag: "savedAt", id, at: on ? new Date().toISOString() : null, meta: { ...meta, ...found } };
     return { ids: await remember(await new GitHubLibrary({ token, repo }).commit([op], on ? "Save video" : "Remove video")) };

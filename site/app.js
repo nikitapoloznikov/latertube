@@ -1,27 +1,12 @@
 import { flagged, videoId } from "./lib/library.js";
 import { store } from "./store.js";
 import { probeDuration } from "./duration.js";
+import { icon } from "./icons.js";
+import { createDen } from "./den.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const safeUrl = (value) => /^https:\/\/www\.youtube\.com\//.test(value ?? "") ? value : "https://www.youtube.com/";
-const PATHS = {
-  menu: "M3 6h18v1.5H3zm0 5.25h18v1.5H3zm0 5.25h18V18H3z",
-  search: "M10.5 3a7.5 7.5 0 1 0 4.7 13.3l5.2 5.2 1.1-1.1-5.2-5.2A7.5 7.5 0 0 0 10.5 3m0 1.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12",
-  add: "M11.25 4h1.5v7.25H20v1.5h-7.25V20h-1.5v-7.25H4v-1.5h7.25z",
-  theme: "M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9m-1.6 1.7A8.5 8.5 0 0 0 19.2 13.500 7.500 7.500 0 1 1 10.400 4.700",
-  home: "m12 3 9 7.500V21h-7v-6h-4v6H3V10.500zm0 2-7.500 6.200v8.300h4v-6h7v6h4v-8.300z",
-  later: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 1.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17M11.250 7v5.400l4.400 2.600.75-1.300-3.650-2.150V7z",
-  hn: "M3 3h18v18H3zm1.500 1.500v15h15v-15zM8 7h1.700l2.300 4.300L14.300 7H16l-3.250 5.900V17h-1.500v-4.100z",
-  like: "M12 20.600 4.300 13a5.200 5.200 0 0 1 7.700-7 5.200 5.200 0 0 1 7.700 7zm0-2.100 6.600-6.600a3.700 3.700 0 0 0-5.700-4.700L12 8.200l-.9-1a3.700 3.700 0 0 0-5.700 4.700z",
-  history: "M12.500 3a9 9 0 0 0-8.700 6.700L2 8.200 1 9.400l3.500 3 3-3.500-1.100-1-1.200 1.400A7.500 7.500 0 1 1 5.600 15l-1.400.6A9 9 0 1 0 12.500 3m-.75 4v5.400l4.400 2.600.75-1.300-3.650-2.150V7z",
-  settings: "M10 2h4l.6 2.700 1.700 1 2.600-.8 2 3.400-2 1.900v2l2 1.900-2 3.400-2.600-.8-1.700 1L14 22h-4l-.6-2.700-1.700-1-2.600.8-2-3.400 2-1.900v-2l-2-1.900 2-3.400 2.600.8 1.700-1zm2 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8m0 1.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5",
-  check: "m9.500 18.300-6-6 1.100-1.100 4.900 4.900L19.900 5.700 21 6.800z",
-  more: "M12 4.500a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3m0 6a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3m0 6a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3",
-  trash: "M9 3h6l1 2h4v1.500H4V5h4zM5.500 8H7v11.500h10V8h1.500v13h-13zM9.500 9.500H11V18H9.500zm3.500 0h1.500V18H13z",
-  open: "M13 3h8v8h-1.500V5.600l-9 9-1.100-1.100 9-9H13zM4 5h6v1.500H5.500v12h12V14H19v6H4z",
-};
-const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${PATHS[name]}"/></svg>`;
 
 const PAGES = [["", "Home", "home"], ["later", "Watch later", "later"], ["hn", "Hacker News", "hn"], ["liked", "Liked", "like"], ["history", "History", "history"], ["settings", "Settings", "settings"]];
 const LISTS = {
@@ -29,7 +14,8 @@ const LISTS = {
   liked: { flag: "likedAt", title: "Liked", empty: ["No liked videos", "Videos you like here will show up on this page."] },
   history: { flag: "watchedAt", title: "History", empty: ["No history yet", "Videos you watch here will show up on this page."] },
 };
-const COLORS = ["#0b57d0", "#8e24aa", "#00796b", "#c2410c", "#ad1457", "#5d4037", "#2e7d32", "#455a64"];
+const COLORS = ["#33608c", "#7c4470", "#2c6e6a", "#a84818", "#a83428", "#6c4428", "#44703c", "#58564c"];
+const den = createDen();
 let feed = [], feedFailed = false, chip = "All", known = new Map(), player = null;
 
 // ---------- data
@@ -171,6 +157,11 @@ function render() {
     const n = path === "later" ? flagged(library, "savedAt").length : 0;
     return `${path === "settings" ? "<hr>" : ""}<a href="#/${path}" class="${page === path ? "on" : ""}" ${page === path ? 'aria-current="page"' : ""}>${icon(name)}${label}${n ? `<span class="count">${n}</span>` : ""}</a>`;
   }).join("");
+  const videos = [...known.values()].filter((v) => !library.hidden?.[v.id]), watched = videos.filter((v) => v.watchedAt).length;
+  const status = document.createElement("dl");
+  status.className = "status";
+  status.innerHTML = [["Videos", videos.length], ["Unwatched", videos.length - watched], ["Watched", watched]].map(([label, n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("");
+  $("#side").append(den.canvas, status);
   const view = $("#view");
   if (watching && $(".watch", view)?.dataset.id === arg) {
     // Same video: refresh the controls without restarting playback.
@@ -182,7 +173,7 @@ function render() {
   player = null;
   view.innerHTML = watching ? watchPage(arg) : LISTS[page] ? listPage(page) : page === "hn" ? hnPage() : page === "search" ? searchPage(arg) : page === "settings" ? settingsPage() : homePage();
   const title = watching ? known.get(arg)?.title : page === "search" ? arg : PAGES.find(([path]) => path && path === page)?.[1];
-  document.title = title ? `${title} - LaterTube` : "LaterTube";
+  document.title = title ? `${title} - McLuhanTube` : "McLuhanTube";
   if (watching) startWatching(arg);
 }
 async function navigate() {
@@ -233,7 +224,7 @@ function openMenu(button) {
   menu.innerHTML = item('data-toggle="savedAt"', v.savedAt ? "check" : "later", saveLabel(v))
     + (page === "liked" ? item('data-toggle="likedAt"', "like", "Remove from Liked") : "")
     + (v.watchedAt ? item('data-toggle="watchedAt"', "history", "Remove from History") : "")
-    + item("data-remove", "trash", "Remove from LaterTube");
+    + item("data-remove", "trash", "Remove from McLuhanTube");
   menu.showPopover();
   menuScroll = scrollY;
   const box = button.getBoundingClientRect();
@@ -318,7 +309,7 @@ $("#menu").innerHTML = icon("menu"); $("#search button").innerHTML = icon("searc
 $("#add").innerHTML = `${icon("add")}<span>Add</span>`; $("#add").setAttribute("aria-label", "Add a video"); $("#theme").innerHTML = icon("theme");
 $("#menu").onclick = () => document.body.classList.toggle(innerWidth <= 800 ? "menu-open" : "collapsed");
 $("#scrim").onclick = () => document.body.classList.remove("menu-open");
-const setTheme = (theme) => { document.documentElement.dataset.theme = theme; };
+const setTheme = (theme) => { document.documentElement.dataset.theme = theme; den.repaint(); };
 setTheme(localStorage.getItem("lt.theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#theme").onclick = () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; localStorage.setItem("lt.theme", next); setTheme(next); };
 addEventListener("keydown", (event) => { if (event.key === "/" && !event.target.closest("input, dialog")) { event.preventDefault(); $("#search").q.focus(); } });
