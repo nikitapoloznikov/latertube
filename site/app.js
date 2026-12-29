@@ -7,7 +7,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const safeUrl = (value) => /^https:\/\/www\.youtube\.com\//.test(value ?? "") ? value : "https://www.youtube.com/";
 
-const PAGES = [["", "Home", "home"], ["later", "Watch later", "later"], ["hn", "Hacker News", "hn"], ["liked", "Liked", "like"], ["history", "History", "history"], ["settings", "Settings", "settings"]];
+const PAGES = [["", "Home", "home"], ["tv", "TV", "tv"], ["later", "Watch later", "later"], ["liked", "Liked", "like"], ["history", "History", "history"], ["settings", "Settings", "settings"]];
 const LISTS = {
   later: { flag: "savedAt", title: "Watch later", empty: ["Nothing saved yet", "Use the Chrome extension on YouTube, or press Add and paste a link."] },
   liked: { flag: "likedAt", title: "Liked", empty: ["No liked videos", "Videos you like here will show up on this page."] },
@@ -83,10 +83,6 @@ function homePage() {
   return win("Home", `<div class="chips">${[...filters.keys()].map((name) => `<button class="btn chip ${name === chip ? "on" : ""}" data-chip="${esc(name)}" aria-pressed="${name === chip}">${esc(name)}</button>`).join("")}</div>
     ${shown.length ? cards(shown, "grid") : chip === "Saved" ? empty(...LISTS.later.empty) : feedNotice()}`, "", count(shown.length));
 }
-function hnPage() {
-  const { hidden } = store.library, videos = feed.filter((v) => !hidden?.[v.id]).map(plain);
-  return win("Hacker News", videos.length ? cards(videos, "grid") : feedNotice(), "", count(videos.length));
-}
 function listPage(name) {
   const { flag, title, empty: text } = LISTS[name];
   const videos = flagged(store.library, flag).map(plain);
@@ -107,17 +103,86 @@ const upNext = (id) => {
   const rest = suggested().filter((v) => v.id !== id);
   return [...rest.filter((v) => v.savedAt && !v.watchedAt), ...rest.filter((v) => !v.savedAt && !v.watchedAt), ...rest.filter((v) => v.watchedAt)].slice(0, 20);
 };
+const startAt = (id) => { const p = store.position(id); return p && p.time < p.duration - 15 ? Math.floor(p.time) : 0; };
+function playerFrame(v) {
+  const params = new URLSearchParams({ autoplay: 1, enablejsapi: 1, origin: location.origin, rel: 0, start: startAt(v.id) });
+  return `<div class="player"><iframe id="player" src="https://www.youtube.com/embed/${v.id}?${params}" title="${esc(v.title || "Video player")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+}
 function watchPage(id) {
   const v = known.get(id) ?? { id };
-  const position = store.position(id);
-  const start = position && position.time < position.duration - 15 ? Math.floor(position.time) : 0;
-  const params = new URLSearchParams({ autoplay: 1, enablejsapi: 1, origin: location.origin, rel: 0, start });
-  const frame = `<div class="player"><iframe id="player" src="https://www.youtube.com/embed/${id}?${params}" title="${esc(v.title || "Video player")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
   const facts = [v.channel && `<a href="${esc(safeUrl(v.channelUrl))}" target="_blank" rel="noopener">${esc(v.channel)}</a>`,
     v.hnId && `<a class="hn" href="https://news.ycombinator.com/item?id=${esc(v.hnId)}" target="_blank" rel="noopener">${v.points} points, ${v.comments} comments</a> on Hacker News, ${ago(v.postedAt)}`].filter(Boolean).join("<br>");
-  return `<div class="watch" data-id="${id}">${win(v.title || "YouTube video", `${frame}<div class="owner"><div class="facts">${facts}</div><div class="actions">${actions(v)}</div></div>`)}
+  return `<div class="watch" data-id="${id}">${win(v.title || "YouTube video", `${playerFrame(v)}<div class="owner"><div class="facts">${facts}</div><div class="actions">${actions(v)}</div></div>`)}
     ${win("Up next", `<div class="next">${upNext(id).map((x) => card(x)).join("")}</div>`, "queue")}</div>`;
 }
+// ---------- TV: plays one video after another, for as long as the page is open
+const CHANNELS = { All: () => true, Saved: (v) => v.savedAt };
+const tv = { channel: "All", id: null, played: new Set(), failures: 0, off: false };
+/** What to play next: unwatched first, in this visit's random order. Starts over once everything has been on. */
+function upcoming() {
+  const pool = suggested().filter((v) => CHANNELS[tv.channel](v) && v.id !== tv.id);
+  return pool.find((v) => !tv.played.has(v.id)) ?? pool[0];
+}
+function tvPage() {
+  const now = known.get(tv.id);
+  if (!now || store.library.hidden?.[tv.id] || !CHANNELS[tv.channel](now)) tv.id = upcoming()?.id ?? null;
+  const v = known.get(tv.id), tabs = Object.keys(CHANNELS).map((name) => `<button class="btn chip ${name === tv.channel ? "on" : ""}" data-channel="${name}" aria-pressed="${name === tv.channel}">${name}</button>`).join("");
+  const waiting = !navigator.userActivation?.hasBeenActive; // browsers block sound until the first click
+  const screen = !v ? empty("Nothing on this channel", tv.channel === "Saved" ? "Save some videos and they will play here." : "The feed updates once a day.")
+    : tv.off || waiting ? `<div class="player off"><button class="btn primary" data-power>${icon("tv")}${tv.off ? "Try again" : "Turn on"}</button>${tv.off ? "<p>Several videos in a row wouldn't play. Check your connection.</p>" : ""}</div>` : playerFrame(v);
+  return `<div class="tv" data-id="${tv.id ?? ""}">${win(v?.title ?? "TV", `${screen}<div class="owner"><div class="facts"></div><div class="actions"></div></div><div class="chips">${tabs}</div>`)}</div>`;
+}
+/** Updates everything around the screen without touching playback. */
+function refreshTv() {
+  const root = $(".tv"), v = known.get(tv.id), next = upcoming();
+  root.dataset.id = tv.id ?? "";
+  if (!v) return;
+  $("h1", root).textContent = v.title;
+  $(".facts", root).innerHTML = [esc(v.channel), next && `Next: ${esc(next.title)}`].filter(Boolean).join("<br>");
+  $(".actions", root).innerHTML = `<button class="btn" data-next>${icon("next")}Next</button>
+    <button class="btn ${v.savedAt ? "on" : ""}" data-toggle="savedAt" aria-pressed="${!!v.savedAt}">${icon(v.savedAt ? "check" : "later")}${v.savedAt ? "Saved" : "Save"}</button>
+    <button class="btn" data-remove>${icon("trash")}Remove</button><button class="btn" data-full>${icon("full")}Full screen</button>`;
+  document.title = `${v.title} - McLuhanTube`;
+}
+function rebuildTv() { player = null; clearTimeout(tv.watchdog); $("#view").innerHTML = tvPage(); refreshTv(); if ($("#player")) tuneIn(); }
+/** Follows the video now on screen. */
+function tuneIn() {
+  player = { id: tv.id, saved: 0, tv: true, started: false };
+  tv.played.add(tv.id);
+  clearTimeout(tv.watchdog);
+  tv.watchdog = setTimeout(() => skipBroken(), 45000); // long enough for an advert
+  const frame = $("#player");
+  frame.onload ??= () => {
+    tell({ event: "listening", id: "player" });
+    tell({ event: "command", func: "addEventListener", args: ["onError"] });
+  };
+}
+const tell = (message) => $("#player")?.contentWindow.postMessage(JSON.stringify(message), "https://www.youtube.com");
+function playNext() {
+  const next = upcoming();
+  if (!next) return;
+  if (CHANNELS[tv.channel] && suggested().filter(CHANNELS[tv.channel]).every((v) => tv.played.has(v.id))) tv.played.clear();
+  tv.id = next.id;
+  if (!$("#player")) return rebuildTv();
+  tuneIn(); // same player, so full screen and sound carry over
+  tell({ event: "command", func: "loadVideoById", args: [next.id, startAt(next.id)] });
+  refreshTv();
+}
+function skipBroken() {
+  if (++tv.failures < 5) return playNext();
+  tv.off = true; rebuildTv();
+}
+function tvMessage({ event, info }) {
+  if (event === "onError") return skipBroken();
+  if (info?.playerState === 1 && !player.started) { player.started = true; tv.failures = 0; clearTimeout(tv.watchdog); }
+  if (info?.playerState === 0 && player.started) return playNext();
+  // Zapping past something shouldn't count as watching it.
+  if (player.started && info?.currentTime) {
+    player.from ??= info.currentTime;
+    if (!player.logged && info.currentTime - player.from > 30) { player.logged = true; store.setFlag("watchedAt", known.get(player.id), true); }
+  }
+}
+
 function removedList() {
   const ids = Object.entries(store.library.hidden ?? {}).sort((a, b) => b[1].localeCompare(a[1]));
   return ids.length ? ids.map(([id]) => `<div class="row removed" data-id="${id}"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${esc(known.get(id)?.title || id)}</a><button class="btn text" data-restore>Restore</button></div>`).join("")
@@ -145,7 +210,6 @@ function render() {
   index();
   const { page, arg } = route();
   const watching = page === "watch" && videoId(arg) === arg;
-  document.body.classList.toggle("watching", watching);
   const library = store.library;
   $("#nav").innerHTML = PAGES.map(([path, label, name]) => {
     const n = path === "later" ? flagged(library, "savedAt").length : 0;
@@ -161,9 +225,12 @@ function render() {
     for (const el of view.querySelectorAll(".next .card")) if (library.hidden?.[el.dataset.id]) el.remove(); else el.outerHTML = card(known.get(el.dataset.id) ?? { id: el.dataset.id });
     return;
   }
+  if (page === "tv" && $(".tv", view)) return refreshTv();
+  clearTimeout(tv.watchdog);
+  if (page === "tv") return rebuildTv();
   if (page === "settings" && $("#connect", view) && !store.connected) return; // don't wipe a half-typed token
   player = null;
-  view.innerHTML = watching ? watchPage(arg) : LISTS[page] ? listPage(page) : page === "hn" ? hnPage() : page === "search" ? searchPage(arg) : page === "settings" ? settingsPage() : homePage();
+  view.innerHTML = watching ? watchPage(arg) : LISTS[page] ? listPage(page) : page === "search" ? searchPage(arg) : page === "settings" ? settingsPage() : homePage();
   const title = watching ? known.get(arg)?.title : page === "search" ? arg : PAGES.find(([path]) => path && path === page)?.[1];
   document.title = title ? `${title} - McLuhanTube` : "McLuhanTube";
   if (watching) startWatching(arg);
@@ -193,7 +260,9 @@ async function startWatching(id) {
 }
 addEventListener("message", (event) => {
   if (event.origin !== "https://www.youtube.com" || !player || event.source !== $("#player")?.contentWindow) return;
-  let info; try { info = JSON.parse(event.data).info; } catch { return; }
+  let message; try { message = JSON.parse(event.data); } catch { return; }
+  const current = player, { info } = message;
+  if (player.tv) { tvMessage(message); if (player !== current || !player.started) return; }
   if (info?.duration) player.duration = info.duration;
   if (info?.currentTime > 5 && player.duration && Math.abs(info.currentTime - player.saved) > 4) {
     player.saved = info.currentTime;
@@ -228,6 +297,7 @@ addEventListener("scroll", () => { if (Math.abs(scrollY - menuScroll) > 24) $("#
 function removeVideo(id) {
   const video = store.library.videos[id]; // keeps saved, liked and watched dates for Undo
   const wasWatching = route().page === "watch" && route().arg === id;
+  if (route().page === "tv" && tv.id === id) playNext();
   store.remove(id);
   if (wasWatching) location.hash = "#/";
   toast("Video removed", () => store.restore(id, video));
@@ -261,7 +331,11 @@ document.addEventListener("click", (event) => {
     const id = target.closest("[data-id]").dataset.id, video = known.get(id) ?? { id }, on = !video[dataset.toggle];
     store.setFlag(dataset.toggle, video, on);
     toast(dataset.toggle === "savedAt" ? (on ? "Saved to Watch later" : "Removed from Watch later") : dataset.toggle === "watchedAt" ? "Removed from History" : on ? "Added to Liked" : "Removed from Liked");
-  } else if (dataset.chip) { chip = dataset.chip; render(); scrollTo(0, 0); }
+  } else if ("next" in dataset) playNext();
+  else if (dataset.channel) { tv.channel = dataset.channel; tv.off = false; if (!CHANNELS[tv.channel](known.get(tv.id) ?? {}) || !$("#player")) rebuildTv(); else { for (const el of document.querySelectorAll("[data-channel]")) { const on = el === target; el.classList.toggle("on", on); el.setAttribute("aria-pressed", on); } refreshTv(); } }
+  else if ("power" in dataset) { tv.off = false; tv.failures = 0; rebuildTv(); }
+  else if ("full" in dataset) $(".tv .player")?.requestFullscreen();
+  else if (dataset.chip) { chip = dataset.chip; render(); scrollTo(0, 0); }
   else if ("clear" in dataset) { if (dataset.armed) store.clear("watchedAt"); else { dataset.armed = 1; target.textContent = "Click again to clear"; } }
   else if ("sync" in dataset) store.sync().then(() => toast(store.error || "Synced"));
   else if ("disconnect" in dataset) {

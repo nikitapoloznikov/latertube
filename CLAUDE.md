@@ -15,7 +15,8 @@ A personal YouTube-style library: static site (`site/`), Chrome extension (`exte
 - `site/lib/` is the source for shared code. After editing it, run `npm run sync` to copy it to `extension/lib/` (a test checks this).
 - Saved videos live in the private `latertube-library` repo. Never commit library data, tokens or watch history here: this repo is public.
 - The site's origin holds a GitHub token in localStorage. Keep the CSP strict, load no third-party scripts, and escape all titles.
-- Home and Up next are shuffled on every page load and stay put until the next one. Hacker News, search and library lists stay in date order.
+- Home and Up next are shuffled on every page load and stay put until the next one. Search and library lists stay in date order. There is no Hacker News page: the user removed it. Its videos appear on Home, which keeps a Hacker News filter.
+- TV (`#/tv`) plays suggestions non-stop in one reused iframe. It skips videos that error, stops after 5 failures in a row, and logs a video to History only after 30 seconds.
 - Videos with `watchedAt` (set when the watch page opens) are grey and pale in grids. Removing one from History restores it.
 - Look: Transport Tycoon (1994) UI. Plain grey windows with title bars, 2px bevels, an icon toolbar on top, a status bar below, one flat green behind. Keep it restrained: the user rejected an earlier wood, parchment and fireplace version as overcooked. No textures on panels, no decorative scenes, no fake controls. Art is original (`scripts/make-art.py`, `site/icons.js`), never copied from the game.
 - Fonts: Jersey 10 at exactly 20px everywhere, so its pixels stay sharp. Show emphasis with colour, not size.

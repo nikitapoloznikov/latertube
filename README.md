@@ -5,6 +5,7 @@ A YouTube-style home for videos worth watching later, without the recommendation
 **Site:** https://nikitapoloznikov.github.io/latertube/
 
 - **Site**: Watch later, Liked, History, search, and a daily feed of YouTube videos from Hacker News.
+- **TV**: non-stop playback from your videos, with channels.
 - **Chrome extension**: a Later button beside Like and Share, and one on every thumbnail.
 - **Private library**: saves live in a private GitHub repo, not in this one.
 
