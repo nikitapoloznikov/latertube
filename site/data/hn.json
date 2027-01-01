@@ -1,12 +1,78 @@
 {
- "updatedAt": "2026-12-31T14:27:38.832Z",
+ "updatedAt": "2027-01-01T14:54:31.950Z",
  "videos": [
+  {
+   "id": "LBdsGnrhres",
+   "title": "Tornado hits LA during strong NYE storm",
+   "hnId": "51143076",
+   "points": 5,
+   "comments": 1,
+   "postedAt": "2027-01-01T04:59:02Z",
+   "channel": "FOX 11 Los Angeles",
+   "channelUrl": "https://www.youtube.com/@Foxla",
+   "duration": 417
+  },
+  {
+   "id": "7yK4KWIXco4",
+   "title": "⚡ALERT: USA Runs Nuclear DETONATION DRILL! IRAN Prepares for \"TOTAL WAR\", Global Food STOCKPILING!",
+   "hnId": "51140140",
+   "points": 5,
+   "comments": 4,
+   "postedAt": "2026-12-31T23:24:27Z",
+   "channel": "Canadian Prepper",
+   "channelUrl": "https://www.youtube.com/@CanadianPrepper",
+   "duration": 1693
+  },
+  {
+   "id": "ROKzRMYDmoY",
+   "title": "something strange is happening to user interfaces | THIS is what AI is killing",
+   "hnId": "51139103",
+   "points": 5,
+   "comments": 1,
+   "postedAt": "2026-12-31T21:35:29Z",
+   "channel": "nikitisza",
+   "channelUrl": "https://www.youtube.com/@nikitisza",
+   "duration": 890
+  },
+  {
+   "id": "KdCq9suNQmk",
+   "title": "Optimus Soccer Match",
+   "hnId": "51138303",
+   "points": 18,
+   "comments": 1,
+   "postedAt": "2026-12-31T20:21:18Z",
+   "channel": "Tesla",
+   "channelUrl": "https://www.youtube.com/@tesla",
+   "duration": 185
+  },
+  {
+   "id": "QdqXwaX1sqg",
+   "title": "Optimus Gen 3 | Tesla",
+   "hnId": "51137210",
+   "points": 213,
+   "comments": 291,
+   "postedAt": "2026-12-31T19:00:02Z",
+   "channel": "Tesla",
+   "channelUrl": "https://www.youtube.com/@tesla",
+   "duration": 159
+  },
+  {
+   "id": "y982L9vAwN8",
+   "title": "Anthropic the ethical AI company keeps on chugging, includes spyware in Claude Desktop",
+   "hnId": "51136552",
+   "points": 6,
+   "comments": 0,
+   "postedAt": "2026-12-31T18:15:24Z",
+   "channel": "Louis Rossmann",
+   "channelUrl": "https://www.youtube.com/@rossmanngroup",
+   "duration": 667
+  },
   {
    "id": "HjKRaty1dU4",
    "title": "AI Memorized the Internet. That's Not Intelligence. | Yann LeCun",
    "hnId": "51123829",
-   "points": 43,
-   "comments": 29,
+   "points": 45,
+   "comments": 33,
    "postedAt": "2026-12-30T20:20:51Z",
    "channel": "Futurology",
    "channelUrl": "https://www.youtube.com/@Futurologypod",
